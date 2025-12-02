@@ -6,6 +6,7 @@
     --soft-white: rgb(235, 233, 233);
     --blue: #66f2ff;
     --gray: #303234;
+    --gray-2: #1d1d1d;
    /* --gray: rgb(42, 42, 42); */
     --green: rgb(12, 227, 80);
     --dark-blue: #343aeb;
@@ -23,6 +24,14 @@
     border-radius: 10px;
 }
 
+.text-input.long {
+    width: 700px;
+}
+
+.borderless {
+    border: none !important;
+}
+
 * {
     margin: 0;
     padding: 0;
@@ -31,6 +40,10 @@
 
 .flex {
     display: flex;
+}
+
+.full-width{
+    width: 100%;
 }
 
 html,
@@ -108,6 +121,8 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
     font-size: 20px;
     border: 2px transparent solid;
 }
+
+
 
 .btn-icon.active {
     border: 2px white solid;

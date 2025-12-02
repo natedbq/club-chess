@@ -25,6 +25,9 @@
                     <app-tags-edit></app-tags-edit>
                     <app-tags-select></app-tags-select>
                 </app-tool >
+                <app-tool [name]="'Lecture'" [icon]="'journal'" [onSelect]="toLecture">
+                    <app-study-lecture></app-study-lecture>
+                </app-tool>
                 <app-tool [name]="'Explore'" [icon]="'compass'">
                     <app-explore></app-explore>
                     <app-engine-explore></app-engine-explore>

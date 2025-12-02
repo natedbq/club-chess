@@ -15,7 +15,11 @@ export class NewClubDialogComponent {
   }
 
   submit(){
+    this.clubService.createClub(this.title, this.description).subscribe();
+  }
 
+  valid(){
+    return this.title.trim() != '';
   }
 
   cancel(){

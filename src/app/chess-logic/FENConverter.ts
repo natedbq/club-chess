@@ -63,6 +63,48 @@ export class FENConverter {
         return FEN;
     }
 
+    public static FENCharToPiece(fenChar: FENChar): Piece | null {
+        if(fenChar == FENChar.BlackPawn){
+            return new Pawn(Color.Black);
+        }
+        if(fenChar == FENChar.BlackKnight){
+            return new Knight(Color.Black);
+        }
+        if(fenChar == FENChar.BlackBishop){
+            return new Bishop(Color.Black);
+        }
+        if(fenChar == FENChar.BlackRook){
+            return new Rook(Color.Black);
+        }
+        if(fenChar == FENChar.BlackQueen){
+            return new Queen(Color.Black);
+        }
+        if(fenChar == FENChar.BlackKing){
+            return new King(Color.Black);
+        }
+
+        if(fenChar == FENChar.WhitePawn){
+            return new Pawn(Color.White);
+        }
+        if(fenChar == FENChar.WhiteKnight){
+            return new Knight(Color.White);
+        }
+        if(fenChar == FENChar.WhiteBishop){
+            return new Bishop(Color.White);
+        }
+        if(fenChar == FENChar.WhiteRook){
+            return new Rook(Color.White);
+        }
+        if(fenChar == FENChar.WhiteQueen){
+            return new Queen(Color.White);
+        }
+        if(fenChar == FENChar.WhiteKing){
+            return new King(Color.White);
+        }
+
+        return null;
+    }
+
     public static getPlayer(fen: string): Color{
         return fen.split(' ')[1] == 'w' ? Color.White : Color.Black;
     }
@@ -219,13 +261,11 @@ export class BoardUtility {
 
         let rowOfInterest = rows[7-row];
         let colOfInterest: string | null = null;
-        console.log(rowOfInterest, fen.split(" ")[0])
         for(let i = 0; i < rowOfInterest.length && i <= col; i = i){
             let c = rowOfInterest[i];
 
             if(i == col){
                 colOfInterest = c;
-                console.log()
                 i = 8;
             }
             if(/\d+/.test(c)){

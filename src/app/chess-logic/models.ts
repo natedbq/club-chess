@@ -1,3 +1,5 @@
+import { BookService } from "../services/book.service";
+import { FENConverter } from "./FENConverter";
 import { Piece } from "./pieces/piece";
 
 export enum Color {
@@ -8,7 +10,8 @@ export enum Color {
 export enum UpdateType {
     Title,
     Description,
-    Tags
+    Tags,
+    NavToLectureHome
 }
 
 export type Coords = {
@@ -112,6 +115,7 @@ export class Study implements TaggedObject {
     tags: string[] = [];
     focusTags: string[] = [];
     owner: User | null = null;
+    books: Book[] | null = [];
 
     public static toStudy(data: any): Study{
         let study = new Study();
@@ -127,6 +131,8 @@ export class Study implements TaggedObject {
         study.tags = data.tags;
         study.focusTags = data.focusTags;
         study.owner = data.owner;
+
+        study.books = BookService.getBookByStudyId(data.id);
     
         if(data.position){
           study.position = Position.toPosition(data.position);
@@ -263,6 +269,83 @@ export class Position implements TaggedObject {
 
     public addNote(n: string){
         this.liveNotes.push(n);
+    }
+}
+
+export class Book {
+    id: string = crypto.randomUUID();
+    isDirty: boolean = false;
+    studyId: string;
+    chapters: Chapter[] = [];
+    order: number = 0;
+    title: string = "";
+
+    constructor(studyId: string){
+        this.studyId = studyId;
+    }
+
+    public static toBook(data: any): Book {
+        let book = new Book(data.studyId);
+        book.id = data.id;
+        book.isDirty = data.isDirty;
+        book.chapters = data.chapters.map((c: Chapter) => Chapter.toChapter(c));
+        book.title = data.title;
+        book.order = data.order;
+        return book;
+    }
+}
+
+export class Chapter {
+    id: string = crypto.randomUUID();
+    isDirty: boolean = false;
+    bookId: string;
+    title: string = "";
+    order: number = 0;
+    pages: Page[] = [];
+
+    constructor(bookId: string){
+        this.bookId = bookId;
+    }
+
+    public static toChapter(data: any): Chapter{
+        let chapter = new Chapter(data.bookId);
+        chapter.id = data.id;
+        chapter.isDirty = data.isDirty;
+        chapter.title = data.title;
+        chapter.pages = data.pages.map((p: Page) => Page.toPage(p));
+        chapter.order = data.order;
+        return chapter;
+    }
+}
+
+export class Page {
+    id: string = crypto.randomUUID();
+    isDirty: boolean = false;
+    chapterId: string;
+    title: string = "";
+    order: number = 0;
+    fen: string = FENConverter.initalPosition;
+    text: string = "";
+    fastForward: boolean = false;
+    hide: boolean = false;
+    plans: string = "";
+
+    constructor(chapterId: string){
+        this.chapterId = chapterId;
+    }
+
+    public static toPage(data: any): Page {
+        let page = new Page(data.chapterId);
+        page.id = data.id;
+        page.isDirty = data.isDirty;
+        page.fen = data.fen;
+        page.title = data.title;
+        page.text = data.text;
+        page.fastForward = data.fastForward;
+        page.plans = data.plans;
+        page.order = data.order;
+
+        return page;
     }
 }
 

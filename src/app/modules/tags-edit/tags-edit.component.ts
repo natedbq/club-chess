@@ -24,14 +24,16 @@ export class TagsEditComponent {
 
     constructor(private studyService: StudyService, private positionService: PositionService, private navService: StudyNavigationService){
         navService.moveDetail$.subscribe(m => {
+            this.tags = [];
             if(m?.move?.name == '-'){
                 this.editTarget = this.navService.getStudy();
                 this.name = 'Study';
+                this.tags = this.editTarget?.tags ?? [];
             }else{
                 this.editTarget = m?.position ?? null;
                 this.name = 'Position';
+                this.tags = this.editTarget?.tags ?? [];
             }
-            this.tags = this.editTarget?.tags ?? [];
         });
     }
 

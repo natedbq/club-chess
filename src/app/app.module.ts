@@ -52,9 +52,13 @@ import { SendInviteComponent } from './modules/dialogs/sendInvite/send-invite.co
 import { MembersComponent } from './modules/club/club-home/members/members.component';
 import { AuthInterceptor } from './services/auth.service';
 import { NewClubDialogComponent } from './modules/dialogs/newClub/new-club.component';
+import { BoardEditorComponent } from './modules/board-editor/board-editor.component';
+import { ChessBoardEditorComponent } from './modules/board-editor/sub-components/chess-board-editor/chess-board-editor.component';
+import { StudyLecture } from './modules/study-lecture/study-lecture.component';
 
 @NgModule({
   declarations: [
+    ChessBoardEditorComponent,
     LoginComponent,
     SendInviteComponent,
     NewClubDialogComponent,
@@ -65,6 +69,7 @@ import { NewClubDialogComponent } from './modules/dialogs/newClub/new-club.compo
     ComputerModeComponent,
     ExploreComponent,
     RepertoireMenuComponent,
+    BoardEditorComponent,
     EngineExploreComponent,
     DevToolsComponent,
     StudyComponent,
@@ -88,7 +93,7 @@ import { NewClubDialogComponent } from './modules/dialogs/newClub/new-club.compo
     MoveEditorComponent,
     StudyCardComponent,
     WelcomeComponent,
-
+    StudyLecture,
     ClubExploreComponent,
     ClubHomeComponent
   ],

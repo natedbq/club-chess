@@ -11,6 +11,5 @@ export class ToolNameDirective implements OnInit{
   }
 
   ngOnInit() {
-    console.log(this.name, this.icon)
   }
 }

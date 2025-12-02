@@ -10,6 +10,7 @@ import { ToolNameDirective } from '../../directives/tool-name/tool-name.directiv
 export class ToolComponent {
   @Input() name!: string;
   @Input() icon!: string;
+  @Input() onSelect: () => void = () => {};
 
   public selected: boolean = false;
 
@@ -18,6 +19,7 @@ export class ToolComponent {
   public select(){
     this.selected = true;
     this.renderer.removeClass(this.el.nativeElement, 'hide');
+    this.onSelect();
   }
 
   public deselect() {

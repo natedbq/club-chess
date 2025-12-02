@@ -4,13 +4,14 @@ import { Observable, catchError, map, of, shareReplay, switchMap, tap } from "rx
 import { Evaluation, ExploreNode, PV, Study } from "../chess-logic/models";
 import { FIFOCache } from "../utilities/fifo-cache";
 import { BoardUtility } from "../chess-logic/FENConverter";
+import { Configuration } from "../app.configuration";
 
 @Injectable({
   providedIn: 'root'
 })
 export class LichessService {
   //TODO, no longer Lichess related, fix name
-  private readonly api: string = "http://localhost/chess.api/stockfish";
+  private readonly api: string = `${Configuration.apiUrl}/stockfish`;
 
   private exploreCache = new FIFOCache(3000);
   private cloudEvalCache = new FIFOCache(3000);

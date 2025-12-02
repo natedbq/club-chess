@@ -1,6 +1,6 @@
 import { Component, HostListener, OnInit } from '@angular/core';
 import { ActivatedRoute, NavigationStart, Router } from '@angular/router';
-import { Color, ExploreNode, MoveData, Study, TaggedObject } from '../../chess-logic/models';
+import { Color, ExploreNode, MoveData, Study, TaggedObject, UpdateType } from '../../chess-logic/models';
 import { StudyService } from '../../services/study.service';
 import { StudyNavigator } from './classes/study-navigator';
 import { PositionService } from '../../services/position.service';
@@ -117,6 +117,10 @@ export class StudyComponent implements OnInit {
     }
 
     ngOnInit(): void {
+    }
+
+    toLecture = () => {
+      this.studyNavigationService.alertUpdate(UpdateType.NavToLectureHome);
     }
 
     getPerspective = (): Color => {
@@ -342,6 +346,10 @@ export class StudyComponent implements OnInit {
             // console.log(
             //   JSON.stringify({name:m.name, mistakes:mistakesWeight, common:commonWeight, time:timeWeight, notVisited:notVisitedWeight, total:branchWeight })
             // );
+            if(mistakesWeight == 0){
+              console.log("Do I want this?");
+              branchWeight *= .25;
+            }
             
             let moveDelegation: MoveDelegation = new MoveDelegation(() => {
               if(this.doStudy){
