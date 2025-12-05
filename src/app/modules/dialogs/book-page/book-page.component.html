@@ -30,8 +30,8 @@
                 [width]="'100%'" 
                 [hideSave]="true" 
                 [orientation]="'top'">
-                <app-tool [name]="'Paint'" [icon]="'brush'">
-                    <app-drawing-controls></app-drawing-controls>
+                <app-tool [name]="'Edit Board'" [icon]="'hand-index-thumb'">
+                    
                 </app-tool>
                 <app-tool [name]="'Info'" [icon]="'book'">
                     <h3>
@@ -44,8 +44,8 @@
                         (ngModelChange)="page.isDirty = true"
                         [(ngModel)]="page.text"></textarea>
                 </app-tool >
-                <app-tool [name]="'Edit Board'" [icon]="'hand-index-thumb'">
-                    
+                <app-tool [name]="'Paint'" [icon]="'brush'">
+                    <app-drawing-controls></app-drawing-controls>
                 </app-tool>
                 <app-tool [name]="'Settings'" [icon]="'gear'">
                     <div class="flex">
