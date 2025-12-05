@@ -13,6 +13,7 @@ import { GlobalValues, SettingsService } from '../settings/settings.service';
 import { ExternalBoardControlService } from '../chess-board/external-board-control.service';
 import { Subject, takeUntil } from 'rxjs';
 import { BoardUtility } from '../../chess-logic/FENConverter';
+import { DrawingService } from '../drawing/drawing.service';
 
 @Component({
   selector: 'app-study',
@@ -45,8 +46,33 @@ export class StudyComponent implements OnInit {
       private studyNavigationService: StudyNavigationService,
       private externalBoardControlService: ExternalBoardControlService,
       private activateStudyService: ActivateStudyService,
-      private settingsService: SettingsService
+      private settingsService: SettingsService,
+      private drawingService: DrawingService
     ) {
+      
+        this.studyNavigationService.moveDetail$.subscribe((m) => {
+            this.drawingService.setCanvas("canvas").then(() => {
+              this.drawingService.setDrawData(m?.position?.plans ?? '');
+              
+              if(!this.activateStudyService.isActive() || this.settingsService.showPlans()){
+                this.drawingService.draw();
+              }
+            });
+            //this.clearPreview();
+        });
+        this.settingsService.showPlans$.subscribe((p) => {
+            let position  = this.studyNavigationService.getPointer()?.pointer;
+            if(position){
+              //this.clear();
+            this.drawingService.setCanvas("canvas").then(() => {
+              this.drawingService.setDrawData(position?.plans ?? '');
+              if(!this.activateStudyService.isActive() || this.settingsService.showPlans()){
+                this.drawingService.draw();
+              }
+            });
+            }
+        });
+
       this.settingsService.pauseTime$.pipe(takeUntil(this.destroy$)).subscribe((t) => {
         this.pauseTime = t * 1000;
       })

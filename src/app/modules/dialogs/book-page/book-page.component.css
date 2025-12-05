@@ -1,0 +1,21 @@
+mat-dialog-content {
+    width: 900px;
+}
+
+.description{
+    width: 100%;
+    border: none;
+    color: white;
+    resize: none;
+    height: 50%;
+}
+
+
+textarea:focus {
+    outline: none;
+}
+
+.canvas {
+    position: absolute;
+    pointer-events: none;
+}

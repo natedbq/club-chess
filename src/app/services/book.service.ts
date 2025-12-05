@@ -2,16 +2,25 @@ import { HttpClient } from "@angular/common/http";
 import { Injectable } from "@angular/core";
 import { FIFOCache } from "../utilities/fifo-cache";
 import { Book, Chapter, Page } from "../chess-logic/models";
+import { finalize, forkJoin, map } from "rxjs";
 
 @Injectable({
   providedIn: 'root'
 })
 export class BookService {
-  private readonly api: string = "http://localhost/chess.api/stockfish";
+  private readonly api: string = "http://localhost/chess.api";
 
   constructor(private http: HttpClient) { }
 
-  public static getBookByStudyId(studyId: string): Book[]  {
+  
+  public getBookByStudyId(studyId: string)  {
+    return this.http.get<Book[]>(`${this.api}/book/study/${studyId}`).pipe(map((studies) => {
+            let books = studies.map(b => Book.toBook(b));
+            return books;
+        }));
+  }
+
+  public static getFakeBook(studyId: string): Book[]  {
     let book = new Book(studyId);
     book.title = "On The Opening";
     let c1 = new Chapter(book.id);
@@ -114,7 +123,72 @@ export class BookService {
     return books;
   }
 
-  public saveBook(clubId: string, username: string){
-    return this.http.post<void>(`${this.api}/${clubId}/acceptInvite/${username}`, null);
+  public saveBooks(books: Book[]){
+    let dirtyBooks: Book[] = [];
+    let dirtyChapters: Chapter[] = [];
+    let dirtyPages: Page[] = [];
+
+    books.forEach(b => {
+      if(b.isDirty){
+        dirtyBooks.push(b);
+      }
+      b.chapters.forEach(c => {
+        if(c.isDirty){
+          dirtyChapters.push(c);
+        }
+        c.pages.forEach(p => {
+          if(p.isDirty){
+            dirtyPages.push(p);
+          }
+        });
+      });
+    });
+
+    var tasks = dirtyBooks.map(b => this.saveBook(b)).concat(
+          dirtyChapters.map(c => this.saveChapter(c))
+        ).concat(
+          dirtyPages.map(p => this.savePage(p))
+        );
+      tasks.forEach(t => {
+          t.subscribe({
+              error : (e) => console.error('Error saving book:', e)
+            }
+          );
+      });
+      return forkJoin(tasks);
+  }
+
+  public saveBook(book: Book){
+    return this.http.post<void>(`${this.api}/book`, book).pipe(finalize(() => {
+            book.isDirty = false;
+        }));
+  }
+
+  public saveChapter(chapter: Chapter){
+    return this.http.post<void>(`${this.api}/book/chapter`, chapter).pipe(finalize(() => {
+        chapter.isDirty = false;
+    }));
+  }
+
+  public savePage(page: Page){
+    return this.http.post<void>(`${this.api}/book/chapter/page`, page).pipe(finalize(() => {
+        page.isDirty = false;
+    }));
+  }
+
+  public createClub(title: string, description: string) {
+    return this.http.post<{name: string, description: string}>(this.api,{name: title, description});
+  }
+
+  public deleteBook(id: string){
+    return this.http.delete<void>(`${this.api}/book/${id}`);
+  }
+
+  public deleteChapter(id: string){
+    return this.http.delete<void>(`${this.api}/book/chapter/${id}`);
+  }
+
+  public deletePage(id: string){
+    return this.http.delete<void>(`${this.api}/book/chapter/page/${id}`);
   }
 }

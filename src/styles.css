@@ -6,6 +6,7 @@
     --soft-white: rgb(235, 233, 233);
     --blue: #66f2ff;
     --gray: #303234;
+    --gray-opacity-9: #303234E5;
     --gray-2: #1d1d1d;
    /* --gray: rgb(42, 42, 42); */
     --green: rgb(12, 227, 80);
@@ -20,7 +21,6 @@
     outline: none;
     color: white;
     padding-left: 4px;
-    font-size: 20px;
     border-radius: 10px;
 }
 
@@ -40,6 +40,7 @@
 
 .flex {
     display: flex;
+    align-items: center;
 }
 
 .full-width{
@@ -120,9 +121,13 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
     color: white;
     font-size: 20px;
     border: 2px transparent solid;
+    padding: 5px;
+    aspect-ratio: 1;
 }
 
-
+app-titled{
+    width: 100%;
+}
 
 .btn-icon.active {
     border: 2px white solid;
@@ -205,6 +210,14 @@ img {
     user-select: none;
 }
 
+.no-wrap {
+  white-space: nowrap;       /* Prevents wrapping */
+  overflow: hidden;          /* Hides the overflow */
+  text-overflow: ellipsis; 
+  align-items: center;
+  width: 100%;
+}
+
 button:disabled {
     opacity: 1 !important;
     cursor: pointer !important;
@@ -218,6 +231,10 @@ button:disabled {
 
 .hide {
     display: none;
+}
+
+.hide-text {
+    color: transparent;
 }
 
 p-inputSwitch {
@@ -307,4 +324,8 @@ textarea {
   }
   h4 {
     user-select: none;
+  }
+
+  .pointer {
+    cursor: pointer;
   }

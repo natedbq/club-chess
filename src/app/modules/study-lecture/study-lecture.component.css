@@ -1,14 +1,13 @@
 .chapter-head {
-    margin-bottom: 10px;
     width: 100%;
     display: flex;
     align-items: center;  
-    cursor: pointer;
     font-size: 24px;
+    user-select: none;
 }
 
+
 .book-container {
-    border-left: 2px solid white;
     padding-left: 10px;
 }
 
@@ -16,11 +15,15 @@
     background-color: transparent;
 }
 
+.bi-grip-vertical {
+    cursor: pointer;
+}
+
 .book-head {
     display: flex;
     font-size: 30px;
     align-items: center;  
-    cursor: pointer;
+    user-select: none;
 }
 .book-page{
     display: flex;
@@ -28,12 +31,12 @@
     padding-left: 10px;
     user-select: none;
     cursor: pointer;
-    border-left: 2px solid white;
 }
 
-.page-title:hover {
-    border-bottom: 1px solid white;
+.book-page:hover{
+    text-decoration: underline;
 }
+
 
 .btn-delete-black {
     color: black;
@@ -66,8 +69,31 @@
     }
 }
 
-
 .dragging {
-    background-color: var(--gray);
-    opacity: .9;
+    background-color: var(--gray-opacity-9);
+    
+}
+
+.modules{
+    cursor: pointer;
+}
+
+.page-title{
+    padding-left: 5px;
+}
+
+.bi-folder {
+    cursor: pointer;
+    margin-right: 5px;
+    align-items: center;  
+}
+
+.bi-folder2-open{
+    cursor: pointer;
+    margin-right: 5px;
+    align-items: center;  
+}
+
+i{
+    align-items: center;  
 }

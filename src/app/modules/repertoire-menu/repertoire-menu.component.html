@@ -30,7 +30,7 @@
                     <h4>{{game.extra.score | number: '1.0-2'}}%</h4>
                 </div>
                 <div class="preview">
-                    <app-chess-board [isPreview]="true" [moveData]="game" (click)="loadStudy(game.studyId)"> </app-chess-board>
+                    <app-chess-board [mode]="'preview'" [moveData]="game" (click)="loadStudy(game.studyId)"> </app-chess-board>
                 </div>
             </div>
         </div>
@@ -47,7 +47,7 @@
                     <h4>{{game.extra.score | number: '1.0-2'}}%</h4>
                 </div>
                 <div class="preview">
-                    <app-chess-board [isPreview]="true" [moveData]="game" (click)="loadStudy(game.studyId)"> </app-chess-board>
+                    <app-chess-board [mode]="'preview'" [moveData]="game" (click)="loadStudy(game.studyId)"> </app-chess-board>
                 </div>
             </div>
         </div>

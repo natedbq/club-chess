@@ -35,7 +35,7 @@ export class StudyNavigationService {
     updates$ = this._updates.asObservable();
 
     constructor(private router: Router, private studyService: StudyService, private positionService: PositionService,
-      private lichessService: LichessService, private activateStudyService: ActivateStudyService
+      private lichessService: LichessService, private activateStudyService: ActivateStudyService, private bookService: BookService
     ) {
       this.studyPointer = new StudyPointer(null);
       this.study = null;
@@ -66,21 +66,28 @@ export class StudyNavigationService {
         return this.studyService.getStudy(id).subscribe(s => {
             this.study = s;
   
-            if(this.study.positionId){
-                return this.positionService.getByParentId(this.study.positionId, 7).subscribe(children => {
-                    if(this.study?.position?.positions){
-                        this.study.position.positions = children;
-                    }
-                    
-                    this.studyPointer = new StudyPointer(null, this.study?.position);
-                    this.root = this.study?.position ?? null;
-                    this._study.next(this.study);
-                    this.makeMove(this.studyPointer?.pointer ?? null, 'navigator', 'load');
-                    
-                    return s;
+
+            return this.bookService.getBookByStudyId(id).subscribe((books) => {
+                if(this.study){
+                  this.study.books = books;
+                }
+                if(this.study?.positionId){
+                      return this.positionService.getByParentId(this.study.positionId, 7).subscribe(children => {
+                        if(this.study?.position?.positions){
+                            this.study.position.positions = children;
+                        }
+                        
+                        this.studyPointer = new StudyPointer(null, this.study?.position);
+                        this.root = this.study?.position ?? null;
+                        this._study.next(this.study);
+                        this.makeMove(this.studyPointer?.pointer ?? null, 'navigator', 'load');
+                        
+                        return s;
+                    });
+                  }
+                  return of();
                 });
-            }
-            return of();
+                
         });
     }
 

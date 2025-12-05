@@ -1,57 +1,104 @@
-<h1>Study Lecture</h1>
+<h1>{{studyTitle}}</h1>
 <div class="action-container">
-        
-        <button class="btn btn-icon btn-commit" *ngIf="canSave()"
-             (click)="save()"><i class="bi bi-floppy"></i></button>
+        <button class="btn btn-icon btn-commit"  [ngClass]="{'disabled-black': !canSave() }" [disabled]="!canSave()" (click)="save()"><i class="bi bi-floppy"></i></button>
+        <button class="btn btn-icon" [ngClass]="{'selected': edit}" (click)="toggleEdit()"><i class="bi bi-pencil"></i></button>
 </div>
 <div>
-    <div [id]="'module'" class="flex"><button class="btn btn-icon"><i class="bi bi-plus"></i></button><h1>Modules</h1></div>
-    <!-- book -->
-        <div *ngFor="let book of books; let b = index" class="full-width book-container" 
-            (cdkDragEnded)="finishDragBook($event,b)" (cdkDragMoved)="dragBook($event,b)" cdkDrag>
+    <div>
+        <div [id]="'module'" class="flex">
+            <button class="btn btn-icon" *ngIf="edit" (click)="addBook()">
+                <i class="bi bi-plus"></i>
+            </button>
+            <h1 (click)="all()" class="modules">Modules</h1>
+        </div>
+        <!-- book -->
+        <div *ngFor="let book of books; let b = index" 
+            class="full-width" 
+            (cdkDragEnded)="finishDragBook($event,b)" 
+            (cdkDragMoved)="dragBook($event,b)" 
+            [cdkDragDisabled]="!edit"
+            cdkDrag>
             <div class="inline-block flex">
-                <div class="book-head flex" (click)="expandBook(book)" [ngClass]="{'dirty': book.book.isDirty}">
-                    <button class="btn btn-icon inline-block"><i class="bi bi-plus"></i></button>
-                    <div [id]="'book_'+b">{{book.book.title}}</div>
-                    <button class="inline-block btn btn-icon btn-delete borderless push-right" 
-                                (click)="deleteBook(book); $event.stopPropagation()"><i class=" bi bi-trash"></i></button>
+                <div class="book-head flex" [ngClass]="{'dirty': book.book.isDirty}">
+                    <button class="btn btn-icon borderless" (click)="openBook(book)" *ngIf="!book.expand" >
+                        <i class="bi bi-folder" ></i>
+                    </button>
+                    <button class="btn btn-icon borderless" *ngIf="book.expand" (click)="closeBook(book)">
+                        <i class="bi bi-folder2-open" ></i>
+                    </button>
+                    <button class="btn btn-icon inline-block" *ngIf="edit" (click)="addChapter(book.book)" [ngClass]="{'hide-text': isDragging}">
+                        <i class="bi bi-plus"></i>
+                    </button>
+                    <div class="bi bi-grip-vertical" *ngIf="edit" cdkDragHandle></div>
+                    <app-titled [data]="book.book" [id]="'book_'+b" [canEdit]="edit && !isDragging" class="page-title"></app-titled>
+                    <button class="inline-block btn btn-icon btn-delete borderless push-right" *ngIf="edit && !isDragging"
+                        (click)="deleteBook(book); $event.stopPropagation()">
+                        <i class=" bi bi-trash"></i>
+                    </button>
                 </div>
             </div>
             <div >
                 <div *ngIf="book.expand" class="book-container">
                     <!-- chapter -->
-                    <div [ngClass]="{'chapter-container': expandChapter(chapter)}" *ngFor="let chapter of book.book.chapters; let c = index" class="flex">
-                            <div class="inline-block">
-                                <button class="btn btn-icon"><i class="bi bi-plus"></i></button>
-                            </div>
-                            <div (cdkDragEnded)="finishDragChapter($event,b,c)" (cdkDragMoved)="dragChapter($event,b,c)" cdkDrag>
-                                <div class="chapter-head" (click)="toggleExpandChapter(chapter)"
+                    <div [ngClass]="{'chapter-container': chapterIsExpanded(chapter)}" 
+                        *ngFor="let chapter of book.book.chapters; let c = index"
+                        (cdkDragEnded)="finishDragChapter($event,b,c)" 
+                        (cdkDragMoved)="dragChapter($event,b,c)" 
+                        [cdkDragDisabled]="!edit"
+                        cdkDrag>
+                        <div>
+                            <div class="flex">
+                                <button class="btn btn-icon borderless" 
+                                    *ngIf="!chapterIsExpanded(chapter)" 
+                                    (click)="openChapter(chapter)">
+                                    <i class="bi bi-folder"></i>
+                                </button>
+                                <button class="btn btn-icon borderless"
+                                    *ngIf="chapterIsExpanded(chapter)" 
+                                    (click)="closeChapter(chapter)">
+                                    <i class="bi bi-folder2-open"></i>
+                                </button>
+                                <div class="chapter-head"
                                     [ngClass]="{'dirty': chapter.isDirty}" [id]="'chapter_'+b+'_'+c">
-                                    <div  class="inline-block" >{{chapter.title}}</div>
-                                    <button class="inline-block btn btn-icon btn-delete borderless push-right" 
-                                        (click)="deleteChapter(book,chapter); $event.stopPropagation()"><i class=" bi bi-trash"></i></button>
+                                    <button class="btn btn-icon" *ngIf="edit" (click)="addPage(chapter)" [ngClass]="{'hide-text': isDragging}">
+                                        <i class="bi bi-plus"></i>
+                                    </button>
+                                    <div class="bi bi-grip-vertical" *ngIf="edit" cdkDragHandle></div>
+                                    <div class="page-title" *ngIf="!edit">{{chapter.title}}</div>
+                                    <app-titled [data]="chapter" [canEdit]="edit && !isDragging" class="page-title pointer" *ngIf="edit"></app-titled>
+                                    <button class="inline-block btn btn-icon btn-delete borderless push-right" *ngIf="edit && !isDragging"
+                                        (click)="deleteChapter(book,chapter); $event.stopPropagation()">
+                                        <i class=" bi bi-trash"></i>
+                                    </button>
                                 </div>
-                                <div *ngIf="expandChapter(chapter)">
-                                    <div *ngFor="let page of filterHidden(chapter.pages); let p = index" class="full-width">
-
-                                        <!-- page -->
-                                        <div *ngIf="!page.hide" class="book-page" [ngClass]="{'dirty': page.isDirty}"
-                                                (cdkDragEnded)="finnishDragPage($event)" (cdkDragMoved)="dragPage($event)"
-                                                cdkDrag [id]="'page_'+b+'_'+c+'_'+p">
-                                            <div class="page-title">{{p+1}}. {{page.title}}</div>
-                                            <div class="push-right">
-                                                <button class="inline-block btn btn-icon btn-delete borderless push-right" 
-                                                    (click)="deletePage(chapter,page); $event.stopPropagation()"><i class=" bi bi-trash"></i></button>
-                                            </div>
+                            </div>
+                        </div>
+                        <div >
+                            <div *ngIf="chapterIsExpanded(chapter)">
+                                <div *ngFor="let page of filterHidden(chapter.pages); let p = index" class="full-width">
+                                    <!-- page -->
+                                    <div class="book-page" 
+                                        [ngClass]="{'dirty': page.isDirty}"
+                                        (cdkDragEnded)="finnishDragPage($event)" 
+                                        (cdkDragMoved)="dragPage($event)"
+                                        [cdkDragDisabled]="!edit"
+                                        cdkDrag [id]="'page_'+b+'_'+c+'_'+p">
+                                        <div class="bi bi-grip-vertical" *ngIf="edit" cdkDragHandle></div>
+                                        {{p+1}}. <app-titled [data]="page" [canEdit]="edit && !isDragging" class="page-title pointer"
+                                            (click)="openPage(book.book,chapter,page)"></app-titled>
+                                        <div class="push-right">
+                                            <button class="inline-block btn btn-icon btn-delete borderless push-right" *ngIf="edit && !isDragging"
+                                                (click)="deletePage(chapter,page); $event.stopPropagation()">
+                                                <i class=" bi bi-trash"></i>
+                                            </button>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                        
-                        
+                        </div>
                     </div>
+                </div>
             </div>
         </div>
     </div>
-    
 </div>

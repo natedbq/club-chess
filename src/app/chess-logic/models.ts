@@ -132,7 +132,7 @@ export class Study implements TaggedObject {
         study.focusTags = data.focusTags;
         study.owner = data.owner;
 
-        study.books = BookService.getBookByStudyId(data.id);
+        study.books = data.books;
     
         if(data.position){
           study.position = Position.toPosition(data.position);
@@ -272,7 +272,12 @@ export class Position implements TaggedObject {
     }
 }
 
-export class Book {
+export interface Titled {
+    title: string;
+    isDirty: boolean;
+}
+
+export class Book implements Titled {
     id: string = crypto.randomUUID();
     isDirty: boolean = false;
     studyId: string;
@@ -295,7 +300,7 @@ export class Book {
     }
 }
 
-export class Chapter {
+export class Chapter implements Titled {
     id: string = crypto.randomUUID();
     isDirty: boolean = false;
     bookId: string;
@@ -318,7 +323,7 @@ export class Chapter {
     }
 }
 
-export class Page {
+export class Page implements Titled {
     id: string = crypto.randomUUID();
     isDirty: boolean = false;
     chapterId: string;
@@ -344,6 +349,7 @@ export class Page {
         page.fastForward = data.fastForward;
         page.plans = data.plans;
         page.order = data.order;
+        page.hide = data.hide;
 
         return page;
     }

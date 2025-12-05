@@ -13,36 +13,41 @@ import { ActivateStudyService } from '../study/activate-study.service';
 })
 export class DrawingControlsComponent {
   shape: string = 'none';
-  enable: boolean = false;
   color: string = 'red'
   colors = [
     'green','yellow','orange','red','purple','dark-blue'
   ];
 
   constructor(private drawingService: DrawingService){
-    drawingService.shape$.subscribe((s) => {
-      this.enable = s != 'none';
-    })
   }
 
-  
+  isDrawing(){
+    let controls = document.getElementById("planning-controls");
+    if(controls){
+      return !!(
+        controls.offsetWidth ||
+        controls.offsetHeight ||
+        controls.getClientRects().length
+      );
+    }
+
+    return false;
+  }
+
   @HostListener('window:mousedown', ['$event'])
   onGlobalMouseDown(event: MouseEvent) {
-    this.drawingService.start(event.clientX, event.clientY);
+    if(this.isDrawing())
+      this.drawingService.start(event.clientX, event.clientY);
   }
 
   @HostListener('window:mouseup', ['$event'])
   onGlobalMouseUp(event: MouseEvent) {
-    this.drawingService.stop(event.clientX, event.clientY);
+    if(this.isDrawing())
+      this.drawingService.stop(event.clientX, event.clientY);
   }
   
   undo(){
     this.drawingService.undo();
-  }
-
-  toggleEnable(){
-    this.enable = !this.enable;
-    this.drawingService.setShape(this.enable ? 'shape' : 'none');
   }
 
   select(shape: string){

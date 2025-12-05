@@ -1,0 +1,11 @@
+<div class="titled flex" >
+    <div *ngIf="!editing">{{data?.title}} 
+    </div>
+    <div *ngIf="editing">
+        <input class="edit" type="text" [(ngModel)]="title" #titleInput (blur)="commit()">
+    </div>
+    <button class="btn btn-icon borderless push-right btn-commit" *ngIf="canEdit" (click)="edit()">
+        <i class="bi bi-pencil" *ngIf="!editing"></i>
+        <i class="bi bi-check bi-large" *ngIf="editing"></i>
+    </button>
+</div>

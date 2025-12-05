@@ -1,0 +1,67 @@
+<mat-dialog-content>
+    <h2 class="flex">
+        <div class="no-wrap">{{study?.title}}</div>
+        <i class="bi bi-chevron-right"></i>
+        <app-titled [data]="book" [canEdit]="edit"></app-titled>
+        <i class="bi bi-chevron-right"></i>
+        <app-titled [data]="chapter" [canEdit]="edit"></app-titled>
+        <i class="bi bi-chevron-right"></i>
+        <app-titled [data]="page" [canEdit]="edit"></app-titled>
+        <div class="push-right"><button class="btn btn-icon" (click)="cancel()"><i class="bi bi-x"></i></button></div>
+    </h2>
+    <div class="controls flex">
+        <button class="btn btn-icon btn-commit" 
+        [ngClass]="{'disabled-black': !canSave() }"
+         [disabled]="!canSave()"
+        (click)="save()">
+            <i class="bi bi-floppy"></i>
+        </button>
+        <button class="btn btn-icon" [ngClass]="{'selected': editing}" (click)="toggleEdit()"><i class="bi bi-pencil"></i></button>
+    </div>
+    <div class="flex full-width">
+        <div id="book-page-canvas" class="canvas"></div>
+        <app-chess-board [mode]="'static'" [moveData]="boardView" > </app-chess-board>
+        <div class="description" *ngIf="!editing">
+            <textarea readonly >{{page?.text}}</textarea>
+        </div>
+        <div *ngIf="editing" class="full-width">
+            <app-tool-menu [backgroundColor]="'var(--gray)'"
+                [height]="'429px'" 
+                [width]="'100%'" 
+                [hideSave]="true" 
+                [orientation]="'top'">
+                <app-tool [name]="'Paint'" [icon]="'brush'">
+                    <app-drawing-controls></app-drawing-controls>
+                </app-tool>
+                <app-tool [name]="'Info'" [icon]="'book'">
+                    <h3>
+                        <app-titled [canEdit]="true" [data]="book"></app-titled>
+                        <app-titled [canEdit]="true" [data]="chapter"></app-titled>
+                        <app-titled [canEdit]="true" [data]="page"></app-titled>
+                    </h3>
+                    <textarea 
+                        type="text" 
+                        (ngModelChange)="page.isDirty = true"
+                        [(ngModel)]="page.text"></textarea>
+                </app-tool >
+                <app-tool [name]="'Edit Board'" [icon]="'hand-index-thumb'">
+                    
+                </app-tool>
+                <app-tool [name]="'Settings'" [icon]="'gear'">
+                    <div class="flex">
+                        <h4>Fast Forward</h4>
+                        <div class="push-right">
+                            <p-inputSwitch (click)="toggleFastForward()" [ngModel]="fastForward"></p-inputSwitch>
+                        </div>
+                    </div>
+                    <div class="flex">
+                        <h4>Hide</h4>
+                        <div class="push-right">
+                            <p-inputSwitch (click)="toggleHide()" [ngModel]="hide"></p-inputSwitch>
+                        </div>
+                    </div>
+                </app-tool> 
+            </app-tool-menu>
+        </div>
+    </div>
+</mat-dialog-content>

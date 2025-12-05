@@ -55,6 +55,8 @@ import { NewClubDialogComponent } from './modules/dialogs/newClub/new-club.compo
 import { BoardEditorComponent } from './modules/board-editor/board-editor.component';
 import { ChessBoardEditorComponent } from './modules/board-editor/sub-components/chess-board-editor/chess-board-editor.component';
 import { StudyLecture } from './modules/study-lecture/study-lecture.component';
+import { TitledComponent } from './modules/titled/titled.component';
+import { BookPageComponent } from './modules/dialogs/book-page/book-page.component';
 
 @NgModule({
   declarations: [
@@ -95,7 +97,9 @@ import { StudyLecture } from './modules/study-lecture/study-lecture.component';
     WelcomeComponent,
     StudyLecture,
     ClubExploreComponent,
-    ClubHomeComponent
+    ClubHomeComponent,
+    TitledComponent,
+    BookPageComponent
   ],
   imports: [
     BrowserModule,

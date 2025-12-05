@@ -8,7 +8,7 @@
         <h4 *ngIf="!study?.score">import</h4>
     </div>
     <div class="preview">
-        <app-chess-board [isPreview]="true" [moveData]="studyPreview?.moveData ?? null"> </app-chess-board>
+        <app-chess-board [mode]="'preview'" [moveData]="studyPreview?.moveData ?? null"> </app-chess-board>
     </div>
     <div class="extra">
         <ng-content></ng-content>
