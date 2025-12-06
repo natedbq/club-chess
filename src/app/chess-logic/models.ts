@@ -334,6 +334,9 @@ export class Page implements Titled {
     fastForward: boolean = false;
     hide: boolean = false;
     plans: string = "";
+    from: string = "";
+    to: string = "";
+    whitePerspective: boolean = true;
 
     constructor(chapterId: string){
         this.chapterId = chapterId;
@@ -350,6 +353,9 @@ export class Page implements Titled {
         page.plans = data.plans;
         page.order = data.order;
         page.hide = data.hide;
+        page.from = data.from;
+        page.to = data.to;
+        page.whitePerspective = data.whitePerspective;
 
         return page;
     }

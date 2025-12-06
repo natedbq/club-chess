@@ -123,7 +123,9 @@ export class ChessBoardEditorComponent {
             pieces, 
             this.whiteTurn ? Color.White : Color.Black,
             undefined,1, 1,
-            castleState);
+            castleState,
+            undefined
+        );
     }
 
     isDoubleClicking = false;

@@ -16,13 +16,166 @@
         (click)="save()">
             <i class="bi bi-floppy"></i>
         </button>
+        <button class="btn btn-icon" (click)="flipBoard()"><i class="bi bi-arrow-repeat"></i></button>
         <button class="btn btn-icon" [ngClass]="{'selected': editing}" (click)="toggleEdit()"><i class="bi bi-pencil"></i></button>
     </div>
-    <div class="flex full-width">
+    <div class="flex full-width top">
+        <div #dragLayer id="drag-layer"></div>
         <div id="book-page-canvas" class="canvas"></div>
-        <app-chess-board [mode]="'static'" [moveData]="boardView" > </app-chess-board>
-        <div class="description" *ngIf="!editing">
-            <textarea readonly >{{page?.text}}</textarea>
+        
+
+<!-- board editor -->
+<!-- board editor -->
+<!-- board editor -->
+        <div>
+            <table>
+                <tr>
+                    <td class="board-editor">
+                        <div id="board" class="chess-board" #chessBoard>
+                            <div *ngIf="flipMode">
+                                <div *ngFor="let row of chessBoardView; let r = index" class="board-row">
+                                    <div *ngFor="let piece of row.reverse(); let c = index" class="square">
+                                        <div class="square-content" (click)="doubleClickDelete(c,r)"
+                                            [ngClass]="{
+                                                'light': (r % 2 == 0 && c % 2 == 0) || (r % 2 != 0 && c % 2 != 0),
+                                                'dark' : (r+1 % 2 == 0 && c+1 % 2 == 0) || (r+1 % 2 != 0 && c+1 % 2 != 0),
+                                                'last-move': isLastMove(7-c,r)
+                                            }">
+                                            <img #pieceImage *ngIf="piece" [src]="pieceImagePaths[piece]" class="piece"
+                                                (cdkDragStarted)="dragPieceFromBoard($event,true,c,r)"
+                                                (cdkDragEnded)="onDragEnd($event,piece)"
+                                                [cdkDragDisabled]="!isEditingBoard()"
+                                                cdkDrag 
+                                            >
+                                            <div *ngIf="enPassant && enPassant.x == abs(c - 7) && enPassant.y == r" class="enPassant">
+                                                x
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div *ngIf="!flipMode">
+                                <div *ngFor="let row of chessBoardView.reverse(); let r = index" class="board-row">
+                                    <div *ngFor="let piece of row; let c = index" class="square">
+                                        <div class="square-content" (click)="doubleClickDelete(c,r)"
+                                            [ngClass]="{
+                                                'light': (r % 2 == 0 && c % 2 == 0) || (r % 2 != 0 && c % 2 != 0),
+                                                'dark' : (r+1 % 2 == 0 && c+1 % 2 == 0) || (r+1 % 2 != 0 && c+1 % 2 != 0),
+                                                'last-move': isLastMove(c,7-r)
+                                            }">
+                                            <img #pieceImage *ngIf="piece" [src]="pieceImagePaths[piece]" class="piece"
+                                                (cdkDragStarted)="dragPieceFromBoard($event,true,c,r)"
+                                                (cdkDragEnded)="onDragEnd($event,piece)"
+                                                [cdkDragDisabled]="!isEditingBoard()"
+                                                cdkDrag 
+                                            >
+                                            <div *ngIf="enPassant && enPassant.x == c && enPassant.y == abs(r - 7)" class="enPassant">
+                                                x
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- <div id="board" class="piece-selecter">
+                            <div *ngFor="let piece of blackPieces" class="board-row">
+                                <div class="row-header">
+                                    <div [ngClass]="{'selected-header': lastSelected == piece}">
+                                        <img #pieceImage *ngIf="piece" [src]="pieceImagePaths[piece]" [alt]="piece" class="piece" 
+                                            cdkDrag 
+                                            (click)="select(piece)"
+                                            (cdkDragStarted)="dragPieceFromBoard($event,false,-1,-1)"
+                                            (cdkDragEnded)="onDragEnd($event,piece)"
+                                        >
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="board-row">
+                                <div class="row-header">
+                                    <div class="form-check">
+                                        <label class="form-check-label" for="blackShortCastle">Short Castle</label>
+                                        <input class="form-check-input" type="checkbox" id="blackShortCastle" [(ngModel)]="blackShortCastle"  (ngModelChange)="updateFEN()">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="board-row">
+                                <div class="row-header">
+                                    <div class="form-check">
+                                        <label class="form-check-label" for="blackLongCastle">Long Castle</label>
+                                        <input class="form-check-input" type="checkbox" id="blackLongCastle" [(ngModel)]="blackLongCastle"  (ngModelChange)="updateFEN()">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="board-row">
+                                <div class="row-header">
+                                    <div class="row-header flex-column" (click)="setWhiteTurn(false)" [ngClass]="{'selected-header': !whiteTurn}">
+                                        Black's Turn
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="board" class="piece-selecter">
+                            <div *ngFor="let piece of whitePieces" class="board-row">
+                                <div class="row-header">
+                                    <div [ngClass]="{'selected-header': lastSelected == piece}">
+                                        <img #pieceImage *ngIf="piece" [src]="pieceImagePaths[piece]" [alt]="piece" class="piece" 
+                                            cdkDrag 
+                                            (cdkDragStarted)="dragPieceFromBoard($event,false,-1,-1)"
+                                            (cdkDragEnded)="onDragEnd($event,piece)"
+                                            (click)="select(piece)"
+                                        >
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="board-row">
+                                <div class="row-header">
+                                    <div class="form-check">
+                                        <label class="form-check-label" for="whiteShortCastle">Short Castle</label>
+                                        <input class="form-check-input" type="checkbox" id="whiteShortCastle" [(ngModel)]="whiteShortCastle"  (ngModelChange)="updateFEN()">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="board-row">
+                                <div class="row-header">
+                                    <div class="form-check">
+                                        <label class="form-check-label" for="whitekLongCastle">Long Castle</label>
+                                        <input class="form-check-input" type="checkbox" id="whitekLongCastle"  [(ngModel)]="whiteLongCastle" (ngModelChange)="updateFEN()">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="board-row">
+                                <div class="row-header flex-column" (click)="setWhiteTurn(true)" [ngClass]="{'selected-header': whiteTurn}">
+                                    White's Turn
+                                </div>
+                            </div> 
+                        </div> -->
+                        
+                    </td>
+                    <!-- <button class="btn b1" (click)="flipBoard()">Flip</button>
+                    <button class="btn b1" (click)="reset()">Reset</button>
+                    <button class="btn b1" (click)="clear()">Clear</button>
+                    <div>
+                        <input type="text" class="text-input inline-block long" [(ngModel)]="fen" (ngModelChange)="loadFromFEN()">
+                    </div>
+                    <div>
+                        <button class="btn btn-icon btn-commit" (click)="copyFEN()">
+                            Copy FEN
+                        </button>
+                    </div> -->
+                </tr>
+            </table>
+        </div>
+<!-- board editor -->
+<!-- board editor -->
+<!-- board editor -->
+<!-- board editor -->
+
+
+
+        <div *ngIf="!editing">
+            <div class="page-text">
+                {{page.text}}
+            </div>
         </div>
         <div *ngIf="editing" class="full-width">
             <app-tool-menu [backgroundColor]="'var(--gray)'"
@@ -30,9 +183,14 @@
                 [width]="'100%'" 
                 [hideSave]="true" 
                 [orientation]="'top'">
-                <app-tool [name]="'Edit Board'" [icon]="'hand-index-thumb'">
-                    
-                </app-tool>
+                <div class="flex">
+                    <button class="btn btn-icon" (click)="reset()">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </button>
+                    <button class="btn btn-icon" (click)="clear()">
+                        <i class="bi bi-eraser"></i>
+                    </button>
+                </div>
                 <app-tool [name]="'Info'" [icon]="'book'">
                     <h3>
                         <app-titled [canEdit]="true" [data]="book"></app-titled>
@@ -40,10 +198,86 @@
                         <app-titled [canEdit]="true" [data]="page"></app-titled>
                     </h3>
                     <textarea 
+                        class="short"
                         type="text" 
                         (ngModelChange)="page.isDirty = true"
-                        [(ngModel)]="page.text"></textarea>
+                        [(ngModel)]="page.text"
+                        placeholder="Content..."></textarea>
                 </app-tool >
+                <app-tool [name]="'Edit Board'" [icon]="'hand-index-thumb'">
+                    <div id="board-edit-tab"></div>
+                    <div class="flex">
+                        <div *ngFor="let piece of whitePieces" class="board-row">
+                            <div class="row-header">
+                                <div [ngClass]="{'selected-header': lastSelected == piece}">
+                                    <img #pieceImage *ngIf="piece" 
+                                        [src]="pieceImagePaths[piece]" 
+                                        [alt]="piece" 
+                                        class="piece-option" 
+                                        (click)="select(piece)">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex">
+                        <div *ngFor="let piece of blackPieces" class="board-row">
+                            <div class="row-header">
+                                <div [ngClass]="{'selected-header': lastSelected == piece}">
+                                    <img #pieceImage *ngIf="piece" 
+                                        [src]="pieceImagePaths[piece]" 
+                                        [alt]="piece" 
+                                        class="piece-option" 
+                                        (click)="select(piece)">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex">
+                        <img [src]="pieceImagePaths[whiteKing]" [alt]="whiteKing" class="piece-section">
+                        <div class="full-width">
+                            <div class="flex">
+                                <div class="label">Short Castle</div>
+                                <div class="push-right">
+                                    <p-inputSwitch [(ngModel)]="whiteShortCastle"  (ngModelChange)="updateFEN()"></p-inputSwitch>
+                                </div>
+                            </div>
+                            <div class="flex">
+                                <div class="label">Long Castle</div>
+                                <div class="push-right">
+                                    <p-inputSwitch [(ngModel)]="whiteLongCastle"  (ngModelChange)="updateFEN()"></p-inputSwitch>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex">
+                        <img [src]="pieceImagePaths[blackKing]" [alt]="blackKing" class="piece-section">
+                        <div class="full-width">
+                            <div class="flex">
+                                <div class="label">Short Castle</div>
+                                <div class="push-right">
+                                    <p-inputSwitch [(ngModel)]="blackShortCastle"  (ngModelChange)="updateFEN()"></p-inputSwitch>
+                                </div>
+                            </div>
+                            <div class="flex">
+                                <div class="label">Long Castle</div>
+                                <div class="push-right">
+                                    <p-inputSwitch [(ngModel)]="blackLongCastle"  (ngModelChange)="updateFEN()"></p-inputSwitch>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex">
+                        <img [src]="pieceImagePaths[whiteKing]" [alt]="whiteKing" class="piece-section"
+                            (click)="setWhiteTurn(true)" [ngClass]="{'selected-header': whiteTurn}">
+                        <div class="label">Turn</div>
+                        <img [src]="pieceImagePaths[blackKing]" [alt]="blackKing" class="piece-section"
+                            (click)="setWhiteTurn(false)" [ngClass]="{'selected-header': !whiteTurn}">
+                    </div>
+
+
+                </app-tool>
                 <app-tool [name]="'Paint'" [icon]="'brush'">
                     <app-drawing-controls></app-drawing-controls>
                 </app-tool>

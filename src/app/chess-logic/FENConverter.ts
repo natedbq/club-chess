@@ -1,3 +1,5 @@
+import { last } from "rxjs";
+import { Coord } from "../modules/chess-board/external-board-control.service";
 import { columns } from "../modules/chess-board/models";
 import { ChessBoard } from "./chess-board";
 import { CastleState, Color, FENChar, LastMove } from "./models";
@@ -18,9 +20,17 @@ export class FENConverter {
         lastMove: LastMove | undefined,
         fiftyMoveRuleCounter: number,
         numberOfFullMoves: number,
-        castleState: CastleState
+        castleState: CastleState,
+        enPassantCoord: Coord | undefined
     ): string {
         let FEN: string = "";
+
+        let enPassant = '-';
+        if(enPassantCoord){
+            enPassant = this.constructEnPassant(enPassantCoord);
+        }else{
+            enPassant = this.enPassantPosibility(lastMove,playerColor);
+        }
 
         for (let i = 7; i >= 0; i--) {
             let FENRow: string = "";
@@ -57,10 +67,16 @@ export class FENConverter {
         FEN += " " + player;
         //FEN += " " + this.castlingAvailability(board);
         FEN += " " + castleStateFEN
-        FEN += " " + this.enPassantPosibility(lastMove, playerColor);
+        FEN += " " + enPassant;
         FEN += " " + fiftyMoveRuleCounter * 2;
         FEN += " " + numberOfFullMoves;
         return FEN;
+    }
+
+    public constructEnPassant(enPassant: Coord): string{
+        return "" +
+                'abcdefgh'.charAt(enPassant?.x ?? 0) + 
+                ((enPassant?.y ?? 0) + 1);
     }
 
     public static FENCharToPiece(fenChar: FENChar): Piece | null {

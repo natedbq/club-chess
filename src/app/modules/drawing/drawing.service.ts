@@ -22,6 +22,7 @@ export class DrawingService {
     private startCoord: coord = {x:0,y:0};
     private stopCoord: coord = {x:0,y:0};
     private scale = 1;
+    private flip = false;
     
     private _drawData = new BehaviorSubject<string>('');
     drawData$ = this._drawData.asObservable();
@@ -64,8 +65,8 @@ export class DrawingService {
             let squareSize = (800 / 8) * this.scale;
     
             this.startCoord = <coord>{
-                x: Math.floor(((x - rect.left) / (squareSize*this.scale)) * this.scale), 
-                y: Math.floor(((y -  rect.top) / (squareSize*this.scale)) * this.scale)
+                x: Math.abs(Math.floor(((x - rect.left) / (squareSize*this.scale)) * this.scale) - (this.flip ? 0: 7)), 
+                y: Math.abs(Math.floor(((y -  rect.top) / (squareSize*this.scale)) * this.scale) - (this.flip ? 7: 0))
             };
         }
     }
@@ -75,10 +76,13 @@ export class DrawingService {
 
         if(rect){
             let squareSize = (800 / 8) * this.scale;
+            if(x < 0 || y < 0 || x - rect.left > squareSize * 8 || y - rect.bottom > squareSize * 8){
+                return;
+            }
     
             this.stopCoord = <coord>{
-                x: Math.floor(((x - rect.left) / (squareSize*this.scale)) * this.scale), 
-                y: Math.floor(((y -  rect.top) / (squareSize*this.scale)) * this.scale)
+                x: Math.abs(Math.floor(((x - rect.left) / (squareSize*this.scale)) * this.scale) - (this.flip ? 0: 7)), 
+                y: Math.abs(Math.floor(((y -  rect.top) / (squareSize*this.scale)) * this.scale) - (this.flip ? 7: 0))
             };
             this.addShape();
         }
@@ -206,12 +210,19 @@ export class DrawingService {
         }
     }
 
+    setInvertedOrientation(flip: boolean){
+        this.flip = flip;
+    }
+
     drawOnLayer(layer: Konva.Layer, shape: string){
         let vars = shape.split(".");
+        console.log(shape);
+        let x = (Math.abs(Number(vars[2]) - (this.flip?0:7))   * 100 + 50)*this.scale;
+        let y = (Math.abs(Number(vars[3]) - (this.flip?7:0)) * 100 + 50)*this.scale;
         if(vars[0] == 'circle'){
             let circle = new Konva.Circle({
-                x: (Number(vars[2]) * 100 + 50)*this.scale,
-                y: (Number(vars[3]) * 100 + 50)*this.scale,
+                x: x,
+                y: y,
                 radius: 50*this.scale,
                 stroke: getComputedStyle(document.documentElement).getPropertyValue('--'+vars[1]).trim(),
                 strokeWidth: this.strokeWidth * this.scale
@@ -219,12 +230,15 @@ export class DrawingService {
             layer.add(circle);
         }
         if(vars[0] == 'arrow'){
+            let x1 = (Math.abs(Number(vars[4]) - (this.flip?0:7)) * 100 + 50) * this.scale;
+            let y1 = (Math.abs(Number(vars[5]) - (this.flip?7:0)) * 100 + 50)*this.scale;
+            console.log(Math.abs((Number(vars[5]) - (this.flip?7:0))))
             let arrow = new Konva.Arrow({
                 points: [
-                    ((Number(vars[2]) * 100 + 50) * this.scale), 
-                    ((Number(vars[3]) * 100 + 50) * this.scale), 
-                    ((Number(vars[4]) * 100 + 50) * this.scale), 
-                    ((Number(vars[5]) * 100 + 50) * this.scale)],
+                    x, 
+                    y, 
+                    x1, 
+                    y1],
                 fill: getComputedStyle(document.documentElement).getPropertyValue('--'+vars[1]).trim(),
                 stroke: getComputedStyle(document.documentElement).getPropertyValue('--'+vars[1]).trim(),
                 strokeWidth: this.strokeWidth * this.scale,

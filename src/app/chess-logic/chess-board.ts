@@ -73,7 +73,7 @@ export class ChessBoard {
 
 
         let fenConvert = new FENConverter();
-        let boardAsFEN = fenConvert.convertBoardToFEN(this.chessBoard, this.playerColor, this._lastMove, this.fiftyMoveRuleCounter, this.fullNumberOfMoves, this._castleState)
+        let boardAsFEN = fenConvert.convertBoardToFEN(this.chessBoard, this.playerColor, this._lastMove, this.fiftyMoveRuleCounter, this.fullNumberOfMoves, this._castleState,undefined)
 
         this._gameHistory = [{ board: this.chessBoardView, lastMove: this._lastMove, checkState: this._checkState,  boardAsFEN: boardAsFEN}];
     }
@@ -570,7 +570,7 @@ export class ChessBoard {
         this.updateGameHistory();
 
         if (this._playerColor === Color.White) this.fullNumberOfMoves++;
-        this._boardAsFEN = this.FENConverter.convertBoardToFEN(this.chessBoard, this._playerColor, this._lastMove, this.fiftyMoveRuleCounter, this.fullNumberOfMoves, this._castleState);
+        this._boardAsFEN = this.FENConverter.convertBoardToFEN(this.chessBoard, this._playerColor, this._lastMove, this.fiftyMoveRuleCounter, this.fullNumberOfMoves, this._castleState,undefined);
         //this.updateThreeFoldRepetitionDictionary(this._boardAsFEN);
         this._safeSquares = this.findSafeSqures();
 
@@ -843,7 +843,7 @@ export class ChessBoard {
             board: [...this.chessBoardView.map(row => [...row])],
             checkState: { ...this._checkState },
             lastMove: this._lastMove ? { ...this._lastMove } : undefined,
-            boardAsFEN: fenConvert.convertBoardToFEN(this.chessBoard, this.playerColor, this._lastMove, this.fiftyMoveRuleCounter, this.fullNumberOfMoves, this._castleState)
+            boardAsFEN: fenConvert.convertBoardToFEN(this.chessBoard, this.playerColor, this._lastMove, this.fiftyMoveRuleCounter, this.fullNumberOfMoves, this._castleState, undefined)
         });
     }
 }
