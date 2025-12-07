@@ -8,7 +8,7 @@ import { StudyNavigationService } from "../study-navigation/study-navigation.ser
 import { SettingsService } from "../settings/settings.service";
 import { Layer } from "konva/lib/Layer";
 import { ActivateStudyService } from "../study/activate-study.service";
-import { BehaviorSubject } from "rxjs";
+import { BehaviorSubject, of } from "rxjs";
 
 @Injectable({
   providedIn: 'root'
@@ -58,7 +58,6 @@ export class DrawingService {
     }
 
     start(x: number, y: number){
-        console.log('start')
         let rect = document.getElementById(this._cnavas.value)?.getBoundingClientRect();
 
         if(rect){
@@ -71,7 +70,6 @@ export class DrawingService {
         }
     }
     stop(x: number, y: number){
-        console.log('end');
         const rect = document.getElementById(this._cnavas.value)?.getBoundingClientRect();
 
         if(rect){
@@ -99,7 +97,6 @@ export class DrawingService {
     }
 
     addShape(){
-        console.log(this.startCoord, this.stopCoord);
         if(this.startCoord.x < 0 || this.stopCoord.x < 0
          || this.startCoord.x > 7 || this.stopCoord.x > 7
          || this.stopCoord.y < 0 || this.stopCoord.y < 0
@@ -123,8 +120,8 @@ export class DrawingService {
 
     drawHint(x:number,y:number){
         if(this.stage){
-            let plan = `;circle.blue.${x}.${y}`;
-            this.previewLayerData = this.addOrRemovePlan(plan, this.previewLayerData);
+            let plan = `;circle.blue.${Math.abs(x - (this.flip ? 0 : 7))}.${Math.abs(y - (this.flip ? 7 : 0))}`;
+            this._drawData.next(plan);
             this.draw();
         }
     }
@@ -171,9 +168,11 @@ export class DrawingService {
 
 
     setCanvas(id: string, scale: number = 1): Promise<any> {
-
+        if(id == this._cnavas.value){
+            return new Promise((resolve) => {resolve(<any>{})});
+        }
         return new Promise((resolve, reject) => {
-            const interval = 50;
+            const interval = 200;
             let elapsed = 0;
 
             const check = () => {
@@ -210,13 +209,17 @@ export class DrawingService {
         }
     }
 
+    clearStage(){
+        this.stage = null;
+        this._cnavas.next(crypto.randomUUID());
+    }
+
     setInvertedOrientation(flip: boolean){
         this.flip = flip;
     }
 
     drawOnLayer(layer: Konva.Layer, shape: string){
         let vars = shape.split(".");
-        console.log(shape);
         let x = (Math.abs(Number(vars[2]) - (this.flip?0:7))   * 100 + 50)*this.scale;
         let y = (Math.abs(Number(vars[3]) - (this.flip?7:0)) * 100 + 50)*this.scale;
         if(vars[0] == 'circle'){
@@ -232,7 +235,6 @@ export class DrawingService {
         if(vars[0] == 'arrow'){
             let x1 = (Math.abs(Number(vars[4]) - (this.flip?0:7)) * 100 + 50) * this.scale;
             let y1 = (Math.abs(Number(vars[5]) - (this.flip?7:0)) * 100 + 50)*this.scale;
-            console.log(Math.abs((Number(vars[5]) - (this.flip?7:0))))
             let arrow = new Konva.Arrow({
                 points: [
                     x, 

@@ -1,7 +1,8 @@
 <div class="panel">
     <button class="btn btn-icon btn-commit push-right" [ngClass]="{'selected': isPreview()}" (click)="setFEN()"><i class="bi bi-eye " ></i></button>
     <button class="btn btn-icon btn-delete" (click)="delete()" [ngClass]="{'disabled-black': !canDelete() }" [disabled]="!canDelete()"><i class="bi bi-trash3 inline-block" ></i></button>
-
+    <button class="btn btn-icon btn-commit" (click)="createLink()"><i class="bi bi-link"></i></button>
+    <button class="btn btn-icon btn-commit" (click)="createPage()"><i class="bi bi-book"></i></button>
     
     <div class="one-line inline-block">
         <h4 class="inline-block">Active</h4>

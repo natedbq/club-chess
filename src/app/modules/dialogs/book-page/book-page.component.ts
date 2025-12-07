@@ -8,6 +8,8 @@ import { Subject, takeUntil } from 'rxjs';
 import { BookService } from '../../../services/book.service';
 import { CdkDragEnd, CdkDragStart } from '@angular/cdk/drag-drop';
 import { Coord } from '../../chess-board/external-board-control.service';
+import { StudyNavigationComponent } from '../../study-navigation/study-navigation.component';
+import { StudyNavigationService } from '../../study-navigation/study-navigation.service';
 
 @Component({
   selector: 'app-book-page',
@@ -69,21 +71,33 @@ export class BookPageComponent implements OnDestroy {
   constructor(private dialogRef: MatDialogRef<BookPageComponent>, 
     @Inject(MAT_DIALOG_DATA) public data: any, 
     private drawingService: DrawingService,
-    private bookService: BookService){
+    private bookService: BookService,
+    private studyNavService: StudyNavigationService){
+      this.loadContext(data);
+  }
+
+  loadContext(data: any){
+    this.data = data;
     this.book = data.book;
     this.chapter = data.chapter;
     this.page = data.page;
-    this.study = data.study;
+    this.study = this.studyNavService.getStudy();
     this.fastForward = this.page?.fastForward ?? false;
     this.hide = this.page?.hide ?? false;
     if(this.study){
       if(this.page.from && this.page.from != ''){
         this.fromX = 'abcdefgh'.indexOf(this.page.from[0]);
         this.fromY = parseInt(this.page.from[1]) - 1;
+      }else{
+        this.fromX = -1;
+        this.fromY = -1;
       }
       if(this.page.to && this.page.to != ''){
         this.toX = 'abcdefgh'.indexOf(this.page.to[0]);
         this.toY = parseInt(this.page.to[1]) - 1;
+      }else{
+        this.toX = -1;
+        this.toY = -1;
       }
 
       if(data.editing != undefined){
@@ -92,10 +106,9 @@ export class BookPageComponent implements OnDestroy {
 
       this.fen = this.page.fen;
       this.loadFromFEN();
+      this.flipMode = !this.page.whitePerspective;
       this.drawingService.setCanvas("book-page-canvas", .6)
         .then(() => {
-          
-          this.flipMode = !this.page.whitePerspective;
           this.drawingService.setInvertedOrientation(this.flipMode);
           this.drawingService.setDrawData(this.page?.plans ?? '');
           this.drawingService.draw();
@@ -104,15 +117,74 @@ export class BookPageComponent implements OnDestroy {
             if(this.page.plans != t){
               this.page.isDirty = true;
             }
-            console.log('subscriber!!');
             this.page.plans = t;
           });
         });
     }
   }
+
+  back(){
+    
+    let books = this.studyNavService.getStudy()?.books ?? [];
+    let nextChapter = this.chapter?.order ?? 0;
+    let nextBook = this.book?.order ?? 0
+    let nextPage = this.page.order - 1;
+    if(nextPage < 0){
+      nextChapter -= 1;
+    }
+    if(nextChapter < 0){
+      nextBook -= 1;
+    }
+    if(nextBook < 0){
+      return;
+    }
+    if(nextChapter < 0){
+      nextChapter = books[nextBook].chapters.length - 1;
+    }
+    if(nextPage < 0){
+      nextPage = books[nextBook].chapters[nextChapter].pages.length - 1;
+    }
+    let data = <any>{
+        book: books[nextBook],
+        chapter: books[nextBook].chapters[nextChapter],
+        page: books[nextBook].chapters[nextChapter].pages[nextPage],
+        study: this.study,
+        editing: this.editing
+    };
+
+    this.loadContext(data);
+  }
+  next(){
+    let books = this.studyNavService.getStudy()?.books ?? [];
+    let nextChapter = this.chapter?.order ?? 0;
+    let nextBook = this.book?.order ?? 0
+    let nextPage = this.page.order + 1;
+    if(nextPage >= (this.chapter?.pages.length ?? 0)){
+      nextPage = 0;
+      nextChapter += 1;
+    }
+    if(nextChapter >= (this.book?.chapters.length ?? 0)){
+      nextChapter = 0;
+      nextBook += 1;
+    }
+    if(nextBook >= books.length){
+      return;
+    }
+    let data = <any>{
+        book: books[nextBook],
+        chapter: books[nextBook].chapters[nextChapter],
+        page: books[nextBook].chapters[nextChapter].pages[nextPage],
+        study: this.study,
+        editing: this.editing
+    };
+
+    this.loadContext(data);
+  }
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+    this.drawingService.clear();
+    this.drawingService.clearStage();
   }
 
   save(){
@@ -138,7 +210,6 @@ export class BookPageComponent implements OnDestroy {
     if(this.page){
       this.page.isDirty = true;
       this.page.hide = this.hide;
-      console.log(this.hide)
     }
   }
 
@@ -250,7 +321,6 @@ export class BookPageComponent implements OnDestroy {
             undefined,1, 1,
             castleState,
             this.enPassant ?? undefined);
-            console.log(this.fen, this.enPassant)
         if(this.page.fen != this.fen){
           this.page.isDirty = true;
           this.page.fen = this.fen;
@@ -421,13 +491,13 @@ export class BookPageComponent implements OnDestroy {
     }
 
     checkEnPassant(piece: FENChar){
+      this.enPassant = null;
         if(piece != FENChar.BlackPawn && piece != FENChar.WhitePawn){
             this.enPassant = null;
             return;
         }
 
         let yChange =this.startY - this.y;
-              console.log(this.startY,this.y);
         if(Math.abs(yChange) == 2 && 
           this.x == this.startX &&
           this.chessBoardView[this.y + (yChange / 2)][this.x] == null && (
@@ -470,9 +540,8 @@ export class BookPageComponent implements OnDestroy {
             let position = parts[0].split('/');
 
             if(parts[3] != '-'){
-              console.log('en')
               this.enPassant = {
-                x: Math.abs('abcdefgh'.indexOf(parts[3][0]) - (this.flipMode ? 0 : 7)),
+                x: Math.abs('abcdefgh'.indexOf(parts[3][0]) ),
                 y: parseInt(parts[3][1]) - 1
               }
             }
@@ -482,7 +551,6 @@ export class BookPageComponent implements OnDestroy {
             this.whiteShortCastle = parts[2].includes('K');
             this.whiteLongCastle = parts[2].includes('Q');
     
-            console.log(this.fen);
             [...position].forEach((r, i) => {
                 let piece: FENChar | null = null;
                 let col = 0;

@@ -26,6 +26,7 @@ export class StudyService {
     s.tags = study.tags;
     s.focusTags = study.focusTags ?? [];
     s.owner = study.owner;
+    s.books = study.books;
 
     return this.http.post(this.api + '/study', s);
   }

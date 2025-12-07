@@ -1,7 +1,10 @@
 mat-dialog-content {
     width: 900px;
 }
-
+app-tool{
+    max-width: 100px;
+    overflow:hidden;
+}
 .description{
     width: 100%;
     border: none;
@@ -58,11 +61,20 @@ textarea.short{
     margin-right: 20px;
 }
 
+.value {
+    max-width: 100px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
 .piece-option{
     color:white;
 }
 .last-move {
     box-shadow: inset rgb(6, 179, 0) 0px 0px 40px 0px, inset rgb(6, 179, 0)0px 0px 40px 0px, inset rgba(0, 0, 0, 1) 0px 0px 36px -24px;
+}
+.spacing{
+    margin-left: 10px;
+    margin-right: 10px;
 }
 .chess-board{
     display: inline-block;

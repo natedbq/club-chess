@@ -238,6 +238,7 @@ export class Position implements TaggedObject {
     isKeyPosition: boolean = false;
     isActive: boolean = true;
     liveData: LivePosition = new LivePosition();
+    link: string = '';
 
     public static toPosition(data: any): Position {
         let position = new Position();
@@ -256,6 +257,7 @@ export class Position implements TaggedObject {
         position.isKeyPosition = data.isKeyPosition;
         position.tags = data.tags;
         position.isActive = data.isActive;
+        position.link = data.link;
         if(data.move)
             position.move = Move.toMove(data.move);
         if(data.positions){

@@ -46,6 +46,7 @@ export class StudyLecture {
                 b.expand = bookExpand.expand;
             }
         });
+        this.renumber();
     }
 
     addBook(){
@@ -54,7 +55,9 @@ export class StudyLecture {
             let book = new Book(study.id)
             book.isDirty = true;
             book.title = "Book " + (this.books.length + 1);
+            book.order = this.books.length;
             this.books.push(<BookNav>{book:book, expand: true});
+            study.books = this.books.map(b => b.book);
         }
     }
 
@@ -445,11 +448,48 @@ export class StudyLecture {
         }
     }
 
-    openPage(book: Book, chapter: Chapter, page: Page){
+    reviewBook(book: Book){
+        let chapter = book.chapters[0];
+        let page = chapter.pages[0];
         this.dialog.open(BookPageComponent, {data: { book, chapter, page, study: this.studyNavService.getStudy() }});
     }
 
+    reviewChapter(book: Book, chapter: Chapter){
+        let page = chapter.pages[0];
+        this.dialog.open(BookPageComponent, {data: { book, chapter, page, study: this.studyNavService.getStudy() }});
+    }
+
+    reviewPage(book: Book, chapter: Chapter, page: Page){
+        this.dialog.open(BookPageComponent, {data: { book, chapter, page, study: this.studyNavService.getStudy() }});
+    }
+
+    editPage(book: Book, chapter: Chapter, page: Page){
+        this.dialog.open(BookPageComponent, {data: { book, chapter, page, study: this.studyNavService.getStudy(), editing: true }});
+    }
+
+    renumber(){
+        this.books.forEach((book,b)=> {
+            if(book.book.order != b){
+                book.book.isDirty = true;
+            }
+            book.book.order = b;
+            book.book.chapters.forEach((chapter,c)=>{
+                if(chapter.order != c){
+                    chapter.isDirty = true;
+                }
+                chapter.order = c;
+                chapter.pages.forEach((page,p)=>{
+                    if(page.order != p){
+                        page.isDirty = true;
+                    }
+                    page.order = p;
+                });
+            });
+        });
+    }
+
     save(){
+        this.renumber();
         this.bookService.saveBooks(this.books.map(b => b.book));
     }
 
@@ -461,6 +501,7 @@ export class StudyLecture {
         }else if(from.b >= 0){
             this.swapBooks(from,to);
         }
+        this.renumber();
     }
 
     swapBooks(from: IndexHolder, to: IndexHolder){

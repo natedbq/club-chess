@@ -57,6 +57,8 @@ import { ChessBoardEditorComponent } from './modules/board-editor/sub-components
 import { StudyLecture } from './modules/study-lecture/study-lecture.component';
 import { TitledComponent } from './modules/titled/titled.component';
 import { BookPageComponent } from './modules/dialogs/book-page/book-page.component';
+import { PlanViewComponent } from './modules/plan-view/plan-view.component';
+import { PositionLinkSetupComponent } from './modules/dialogs/position-link-setup/position-link-setup.component';
 
 @NgModule({
   declarations: [
@@ -99,7 +101,9 @@ import { BookPageComponent } from './modules/dialogs/book-page/book-page.compone
     ClubExploreComponent,
     ClubHomeComponent,
     TitledComponent,
-    BookPageComponent
+    BookPageComponent,
+    PlanViewComponent,
+    PositionLinkSetupComponent
   ],
   imports: [
     BrowserModule,

@@ -1,0 +1,68 @@
+<mat-dialog-content>
+    <div>
+        <h1>Create {{link ? 'Link' : 'New Page'}}</h1>
+    </div>
+    <div>
+        {{
+            link ?
+                '*creating a link will connect the current position to the page.' :
+                '*creating a new page will NOT connect the current position to the page. A link can be created later.'
+        }}
+    </div>
+    <div class="flex">
+        <div class="label">{{book?.title ?? '...'}}</div>
+        <i class="bi bi-chevron-right"></i>
+        <div class="label">{{chapter?.title ?? '...'}}</div>
+        <i class="bi bi-chevron-right"></i>
+        <div class="label">{{chapter ? (page?.title ?? '...') : '...'}}</div>
+    </div>
+    <h2 *ngIf="!book">Select a Book</h2>
+    <h2 *ngIf="book && !chapter">Select a Chapter</h2>
+    <h2 *ngIf="book && chapter">Select a Page or Continue</h2>
+    <div class="options-container">
+        <div *ngIf="!book">
+            <div class="option" 
+                [ngClass]="{'selected': selectedNewBook()}" 
+                (click)="book = newBook">
+                <h4>[New Book]</h4>
+            </div>
+            <div *ngFor="let b of studyBooks" class="option" (click)="book = b">
+                <h4>{{b.title}}</h4>
+            </div>
+        </div>
+        <div *ngIf="book && !chapter">
+            <div class="option" 
+                [ngClass]="{'selected':selectedNewChapter()}" 
+                (click)="chapter = newChapter">
+                <h4>[New Chapter]</h4>
+            </div>
+            <div *ngFor="let c of book.chapters" class="option" (click)="chapter = c">
+                <h4>{{c.title}}</h4>
+            </div>
+        </div>
+        <div *ngIf="book && chapter">
+            <div class="option" 
+                [ngClass]="{'selected':selectedNewPage()}" 
+                (click)="page = newPage">
+                <h4>[New Page]</h4>
+            </div>
+            <div *ngIf="link">
+                <div  *ngFor="let p of chapter.pages"  class="option" (click)="page = p" [ngClass]="{'selected': p == page}">
+                    <h4>{{p.title}}</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+</mat-dialog-content>
+<mat-dialog-actions align="end" >
+    <div class="flex">
+        <button mat-button (click)="test()">test</button>
+        <button mat-button (click)="back()" [disabled]="!book && !chapter && !page">Back</button>
+        <button mat-button mat-dialog-close 
+            (click)="submit()" 
+            [disabled]="!book || !chapter || !page" 
+            class="push-right">Create {{link ? 'Link' : 'Page'}}
+        </button>
+        <button mat-button mat-dialog-close (click)="cancel()">Cancel</button>
+    </div>
+</mat-dialog-actions>

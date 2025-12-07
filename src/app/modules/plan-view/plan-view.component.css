@@ -1,0 +1,137 @@
+mat-dialog-content {
+    width: 900px;
+}
+
+.description{
+    width: 100%;
+    border: none;
+    color: white;
+    resize: none;
+    height: 50%;
+}
+
+.page-text{
+    max-height: 480px;
+    overflow-y: scroll;
+    color: white;
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+h2 {
+    color: white;
+}
+
+.top {
+    align-items:start;  
+}
+
+textarea:focus {
+    outline: none;
+}
+
+.canvas {
+    position: absolute;
+    pointer-events: none;
+}
+
+
+textarea.short{
+    height: 200px;
+}
+
+.enPassant {
+    font-size: 32px;
+}
+.dark {
+    background-color: #779AAF
+}
+
+.light {
+    background-color: #D9E4E8;
+}
+
+.board-row {
+    display: flex;
+}
+
+.board-editor{
+    display: flex;
+    margin-right: 20px;
+}
+
+.piece-option{
+    color:white;
+}
+.last-move {
+    box-shadow: inset rgb(6, 179, 0) 0px 0px 40px 0px, inset rgb(6, 179, 0)0px 0px 40px 0px, inset rgba(0, 0, 0, 1) 0px 0px 36px -24px;
+}
+.chess-board{
+    display: inline-block;
+}
+.piece-selecter{
+    display: inline-block;
+}
+
+.label {
+    margin-left: 5px;
+    margin-right: 5px;
+    font-weight: bold;
+    font-size: 16px;
+    letter-spacing: 1px;
+}
+
+.piece{
+    width:37px;
+    height: 37px;
+}
+
+.container{
+  position: relative;
+}
+.selected-header {
+    border-radius: 12px;
+    border: 2px solid var(--blue);
+}
+.square{
+    background-color: white;
+    color: black;
+    width: 45px;
+    height: 45px;
+    display: inline-block;
+    align-items: center;
+    justify-content: center;
+}
+
+.form-check{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.square-content{
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.row-header{
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+}
+
+.column-header{
+    padding-left: 12px;
+    padding-right: 12px;
+    color:white;
+    width: 60px;
+    height: 60px;               
+    text-align: center;
+    align-items: center;
+    justify-content: center;
+}

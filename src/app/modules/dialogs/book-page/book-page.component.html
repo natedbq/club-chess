@@ -1,7 +1,5 @@
 <mat-dialog-content>
     <h2 class="flex">
-        <div class="no-wrap">{{study?.title}}</div>
-        <i class="bi bi-chevron-right"></i>
         <app-titled [data]="book" [canEdit]="edit"></app-titled>
         <i class="bi bi-chevron-right"></i>
         <app-titled [data]="chapter" [canEdit]="edit"></app-titled>
@@ -18,6 +16,10 @@
         </button>
         <button class="btn btn-icon" (click)="flipBoard()"><i class="bi bi-arrow-repeat"></i></button>
         <button class="btn btn-icon" [ngClass]="{'selected': editing}" (click)="toggleEdit()"><i class="bi bi-pencil"></i></button>
+        <div class="spacing"></div><div class="spacing"></div>
+        <button class="btn btn-icon" (click)="back()"><i class="bi bi-chevron-left"></i></button>
+        <div class="spacing"></div>
+        <button class="btn btn-icon" (click)="next()"><i class="bi bi-chevron-right"></i></button>
     </div>
     <div class="flex full-width top">
         <div #dragLayer id="drag-layer"></div>
@@ -183,14 +185,6 @@
                 [width]="'100%'" 
                 [hideSave]="true" 
                 [orientation]="'top'">
-                <div class="flex">
-                    <button class="btn btn-icon" (click)="reset()">
-                        <i class="bi bi-arrow-counterclockwise"></i>
-                    </button>
-                    <button class="btn btn-icon" (click)="clear()">
-                        <i class="bi bi-eraser"></i>
-                    </button>
-                </div>
                 <app-tool [name]="'Info'" [icon]="'book'">
                     <h3>
                         <app-titled [canEdit]="true" [data]="book"></app-titled>
@@ -205,6 +199,14 @@
                         placeholder="Content..."></textarea>
                 </app-tool >
                 <app-tool [name]="'Edit Board'" [icon]="'hand-index-thumb'">
+                    <div class="flex">
+                        <button class="btn btn-icon" (click)="reset()">
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                        </button>
+                        <button class="btn btn-icon" (click)="clear()">
+                            <i class="bi bi-eraser"></i>
+                        </button>
+                    </div>
                     <div id="board-edit-tab"></div>
                     <div class="flex">
                         <div *ngFor="let piece of whitePieces" class="board-row">
@@ -295,6 +297,68 @@
                         </div>
                     </div>
                 </app-tool> 
+                <app-tool [name]="'Debug'" [icon]="'bug'">
+                    <h3>Page</h3>
+                    <div>
+                        <div class="flex">
+                            <div>id</div><div class="push-right">{{page.id}}</div>
+                        </div>
+                        <div class="flex">
+                            <div>title</div><div class="push-right">{{page.title}}</div>
+                        </div>
+                        <div class="flex">
+                            <div>order</div><div class="push-right">{{page.order}}</div>
+                        </div>
+                        <div class="flex">
+                            <div>text</div><div class="push-right value">'{{page.text.substring(0,20)}}'</div>
+                        </div>
+                        <div class="flex">
+                            <div>fen</div><div class="push-right">{{page.fen.substring(0,20)}}...</div>
+                        </div>
+                        <div class="flex">
+                            <div>from</div><div class="push-right">{{page.from}}</div>
+                        </div>
+                        <div class="flex">
+                            <div>to</div><div class="push-right">{{page.to}}</div>
+                        </div>
+                        <div class="flex">
+                            <div>hide</div><div class="push-right">{{page.hide ? 'Yes' : 'No'}}</div>
+                        </div>
+                        <div class="flex">
+                            <div>fastForward</div><div class="push-right">{{page.fastForward ? 'Yes' : 'No'}}</div>
+                        </div>
+                    </div>
+                    <h3>Chapter</h3>
+                    <div>
+                        <div class="flex">
+                            <div>id</div><div class="push-right">{{chapter?.id}}</div>
+                        </div>
+                        <div class="flex">
+                            <div>title</div><div class="push-right">{{chapter?.title}}</div>
+                        </div>
+                        <div class="flex">
+                            <div>order</div><div class="push-right">{{chapter?.order}}</div>
+                        </div>
+                        <div class="flex">
+                            <div>pages</div><div class="push-right value">{{chapter?.pages?.length}}</div>
+                        </div>
+                    </div>
+                    <h3>Book</h3>
+                    <div>
+                        <div class="flex">
+                            <div>id</div><div class="push-right">{{book?.id}}</div>
+                        </div>
+                        <div class="flex">
+                            <div>title</div><div class="push-right">{{book?.title}}</div>
+                        </div>
+                        <div class="flex">
+                            <div>order</div><div class="push-right">{{book?.order}}</div>
+                        </div>
+                        <div class="flex">
+                            <div>chapters</div><div class="push-right value">{{book?.chapters?.length}}</div>
+                        </div>
+                    </div>
+                </app-tool >
             </app-tool-menu>
         </div>
     </div>

@@ -4,6 +4,7 @@
     --purple: #a347ff;
     --orange: #fcaf42;
     --soft-white: rgb(235, 233, 233);
+    --trans-white: rgba(235, 233, 233, 50);
     --blue: #66f2ff;
     --gray: #303234;
     --gray-opacity-9: #303234E5;
@@ -32,10 +33,19 @@
     border: none !important;
 }
 
+.hover-underline:hover{
+    text-decoration: underline;
+}
+
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+}
+
+.label {
+    margin-left: 16px;
+    margin-right: 16px;
 }
 
 .flex {
