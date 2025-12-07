@@ -24,7 +24,6 @@ export class SendInviteComponent {
   }
 
   send(){
-    console.log(this.data.clubId, this.data.clubName)
     if(this.message?.trim() == ''){
       this.message = null;
     }

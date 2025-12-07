@@ -1,0 +1,81 @@
+
+.enPassant {
+    font-size: 32px;
+}
+.dark {
+    background-color: #779AAF
+}
+
+.light {
+    background-color: #D9E4E8;
+}
+
+.board-row {
+    display: flex;
+}
+
+.board-editor{
+    display: flex;
+}
+
+.piece-option{
+    color:white;
+}
+
+.chess-board{
+    display: inline-block;
+}
+.piece-selecter{
+    display: inline-block;
+}
+
+.piece{
+    width:100px;
+    height: 100px;
+}
+.selected-header {
+    border-radius: 20px;
+    border: 2px solid var(--blue);
+}
+.square{
+    background-color: white;
+    color: black;
+    width: 100px;
+    height: 100px;
+    display: inline-block;
+    align-items: center;
+    justify-content: center;
+}
+
+.form-check{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.square-content{
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.row-header{
+    width: 100px;
+    height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+}
+
+.column-header{
+    padding-left: 12px;
+    padding-right: 12px;
+    color:white;
+    width: 100px;
+    height: 100px;               
+    text-align: center;
+    align-items: center;
+    justify-content: center;
+}

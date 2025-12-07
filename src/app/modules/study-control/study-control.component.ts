@@ -29,6 +29,13 @@ export class StudyControlComponent {
             MoveDelegator.clear();
             
         });
+        this.studyNavService.moveDetail$.subscribe((m) => {
+            console.log("Am I a zombie!?");
+            
+            this.drawingService.setCanvas("hint-layer").then(() => {
+                this.drawingService.clear();
+            });
+        });
     }
 
     public startStudy(){
@@ -60,7 +67,9 @@ export class StudyControlComponent {
                     }else{
                         x = 7 - x;
                     }
-                    this.drawingService.drawHint(x,y);
+                    this.drawingService.setCanvas("hint-layer").then(() => {
+                        this.drawingService.drawHint(x,y);
+                    });
                 }
             });
         }

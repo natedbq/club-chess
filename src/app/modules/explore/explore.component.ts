@@ -10,6 +10,7 @@ import { StudyNavigationService } from '../study-navigation/study-navigation.ser
 import { LichessService } from '../../services/lichess.service';
 import { DrawingService } from '../drawing/drawing.service';
 import { ExternalBoardControlService } from '../chess-board/external-board-control.service';
+import { Utils } from '../../utilities/utils';
 
 @Component({
   selector: 'app-explore',
@@ -91,9 +92,11 @@ export class ExploreComponent {
     this.drawingService.addMovePreview(x1,y1,x2,y2);
   }
   
-  calc(node: ExploreNode | null): NodePercents {
+  calc(node: ExploreNode | null): NodeStats {
     if(node == null){
       return {
+        grandTotal: 0,
+        nodeTotal: 0,
         plays: 0,
         white: 0,
         draws: 0,
@@ -106,6 +109,8 @@ export class ExploreComponent {
       grandTotal = this.explore.white + this.explore.draws + this.explore.black;
     }
     let per = {
+      grandTotal: grandTotal,
+      nodeTotal: total,
       plays: ((node.white + node.draws + node.black) / (grandTotal)) * 100,
       white: (node.white / total) * 100,
       draws: (node.draws / total) * 100,
@@ -114,9 +119,15 @@ export class ExploreComponent {
 
     return per;
   }
+
+  short(num: number){
+    return Utils.formatShort(num);
+  }
 }
 
-interface NodePercents{
+interface NodeStats{
+  grandTotal: number;
+  nodeTotal: number;
   plays: number;
   white: number;
   draws: number;

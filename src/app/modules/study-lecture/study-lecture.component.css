@@ -1,0 +1,99 @@
+.chapter-head {
+    width: 100%;
+    display: flex;
+    align-items: center;  
+    font-size: 24px;
+    user-select: none;
+}
+
+
+.book-container {
+    padding-left: 10px;
+}
+
+.btn-icon {
+    background-color: transparent;
+}
+
+.bi-grip-vertical {
+    cursor: pointer;
+}
+
+.book-head {
+    display: flex;
+    font-size: 30px;
+    align-items: center;  
+    user-select: none;
+}
+.book-page{
+    display: flex;
+    align-items: center;
+    padding-left: 10px;
+    user-select: none;
+    cursor: pointer;
+}
+
+.book-page:hover{
+    text-decoration: underline;
+}
+
+
+.btn-delete-black {
+    color: black;
+}
+
+.btn-delete-black:hover{
+    color: var(--red);
+}
+
+.action-container {
+    height: 60px;
+}
+.dragging-preview {
+  background: yellow;
+  border: 1px solid black;
+}
+
+.targeted-chapter {
+    .indicator-chapter{
+        border-bottom: 1px solid yellow;
+    }
+}
+
+.targeted {
+        border-bottom: 1px solid yellow;
+}
+.targeted-page {
+    .indicator-page{
+        border-bottom: 1px solid yellow;
+    }
+}
+
+.dragging {
+    background-color: var(--gray-opacity-9);
+    
+}
+
+.modules{
+    cursor: pointer;
+}
+
+.page-title{
+    padding-left: 5px;
+}
+
+.bi-folder {
+    cursor: pointer;
+    margin-right: 5px;
+    align-items: center;  
+}
+
+.bi-folder2-open{
+    cursor: pointer;
+    margin-right: 5px;
+    align-items: center;  
+}
+
+i{
+    align-items: center;  
+}

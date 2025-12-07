@@ -1,0 +1,7 @@
+.titled {
+  white-space: nowrap;       /* Prevents wrapping */
+  overflow: hidden;          /* Hides the overflow */
+  text-overflow: ellipsis; 
+  align-items: center;
+  width: 100%;
+}

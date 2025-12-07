@@ -1,0 +1,119 @@
+<table>
+    <tr>
+        <td class="board-editor">
+            <div id="board" class="chess-board" #chessBoard>
+                <div *ngFor="let row of chessBoardView; let r = index" class="board-row">
+                    <div class="row-header">
+                        {{8 - r}}
+                    </div>
+                    <div *ngFor="let piece of row; let c = index" class="square">
+                        <div class="square-content" (click)="doubleClickDelete(c,r)"
+                            [ngClass]="{
+                                'light': (r % 2 == 0 && c % 2 == 0) || (r % 2 != 0 && c % 2 != 0),
+                                'dark' : (r+1 % 2 == 0 && c+1 % 2 == 0) || (r+1 % 2 != 0 && c+1 % 2 != 0)
+                            }">
+                            <img #pieceImage *ngIf="piece" [src]="pieceImagePaths[piece]" class="piece"
+                                (cdkDragStarted)="dragPieceFromBoard($event,true,c,r)"
+                                (cdkDragEnded)="onDragEnd($event,piece)"
+                                cdkDrag 
+                            >
+                            <div *ngIf="enPassant && enPassant.x == c && enPassant.y == r" class="enPassant">
+                                x
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="board-row" >
+                    <div class="row-header"> </div>
+                    <div class="row-header" *ngFor="let h of chessBoardView; let c = index">
+                        {{"abcdefgh"[c]}}
+                    </div>
+                </div>
+            </div>
+            <div id="board" class="piece-selecter">
+                <div *ngFor="let piece of blackPieces" class="board-row">
+                    <div class="row-header">
+                        <div [ngClass]="{'selected-header': lastSelected == piece}">
+                            <img #pieceImage *ngIf="piece" [src]="pieceImagePaths[piece]" [alt]="piece" class="piece" 
+                                cdkDrag 
+                                (click)="select(piece)"
+                                (cdkDragStarted)="dragPieceFromBoard($event,false,-1,-1)"
+                                (cdkDragEnded)="onDragEnd($event,piece)"
+                            >
+                        </div>
+                    </div>
+                </div>
+                <div class="board-row">
+                    <div class="row-header">
+                        <div class="form-check">
+                            <label class="form-check-label" for="blackShortCastle">Short Castle</label>
+                            <input class="form-check-input" type="checkbox" id="blackShortCastle" [(ngModel)]="blackShortCastle"  (ngModelChange)="updateFEN()">
+                        </div>
+                    </div>
+                </div>
+                <div class="board-row">
+                    <div class="row-header">
+                        <div class="form-check">
+                            <label class="form-check-label" for="blackLongCastle">Long Castle</label>
+                            <input class="form-check-input" type="checkbox" id="blackLongCastle" [(ngModel)]="blackLongCastle"  (ngModelChange)="updateFEN()">
+                        </div>
+                    </div>
+                </div>
+                <div class="board-row">
+                    <div class="row-header">
+                        <div class="row-header flex-column" (click)="setWhiteTurn(false)" [ngClass]="{'selected-header': !whiteTurn}">
+                            Black's Turn
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="board" class="piece-selecter">
+                <div *ngFor="let piece of whitePieces" class="board-row">
+                    <div class="row-header">
+                        <div [ngClass]="{'selected-header': lastSelected == piece}">
+                            <img #pieceImage *ngIf="piece" [src]="pieceImagePaths[piece]" [alt]="piece" class="piece" 
+                                cdkDrag 
+                                (cdkDragStarted)="dragPieceFromBoard($event,false,-1,-1)"
+                                (cdkDragEnded)="onDragEnd($event,piece)"
+                                (click)="select(piece)"
+                            >
+                        </div>
+                    </div>
+                </div>
+                <div class="board-row">
+                    <div class="row-header">
+                        <div class="form-check">
+                            <label class="form-check-label" for="whiteShortCastle">Short Castle</label>
+                            <input class="form-check-input" type="checkbox" id="whiteShortCastle" [(ngModel)]="whiteShortCastle"  (ngModelChange)="updateFEN()">
+                        </div>
+                    </div>
+                </div>
+                <div class="board-row">
+                    <div class="row-header">
+                        <div class="form-check">
+                            <label class="form-check-label" for="whitekLongCastle">Long Castle</label>
+                            <input class="form-check-input" type="checkbox" id="whitekLongCastle"  [(ngModel)]="whiteLongCastle" (ngModelChange)="updateFEN()">
+                        </div>
+                    </div>
+                </div>
+                <div class="board-row">
+                    <div class="row-header flex-column" (click)="setWhiteTurn(true)" [ngClass]="{'selected-header': whiteTurn}">
+                        White's Turn
+                    </div>
+                </div>
+            </div>
+            
+        </td>
+        <button class="btn b1" (click)="flipBoard()">Flip</button>
+        <button class="btn b1" (click)="reset()">Reset</button>
+        <button class="btn b1" (click)="clear()">Clear</button>
+        <div>
+            <input type="text" class="text-input inline-block long" [(ngModel)]="fen" (ngModelChange)="loadFromFEN()">
+        </div>
+        <div>
+            <button class="btn btn-icon btn-commit" (click)="copyFEN()">
+                Copy FEN
+            </button>
+        </div>
+    </tr>
+</table>

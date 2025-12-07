@@ -12,6 +12,7 @@ import { DrawingService } from '../drawing/drawing.service';
 import { ExternalBoardControlService } from '../chess-board/external-board-control.service';
 import { BoardUtility } from '../../chess-logic/FENConverter';
 import { PositionService } from '../../services/position.service';
+import { PositionLinkSetupComponent } from '../dialogs/position-link-setup/position-link-setup.component';
 
 @Component({
   selector: 'app-move-controls',
@@ -25,7 +26,7 @@ export class MoveControlsComponent {
   positionIsActive: boolean | null = null;
   loaded = false;
 
-  constructor(private positionService: PositionService, private navService: StudyNavigationService){
+  constructor(private dialog: MatDialog, private positionService: PositionService, private navService: StudyNavigationService){
 
     this.navService.study$.subscribe((s) => {
       if(s == null){
@@ -44,6 +45,16 @@ export class MoveControlsComponent {
       }
     });
 
+  }
+
+  createLink(){
+    console.log("link");
+    this.dialog.open(PositionLinkSetupComponent, {data: { position: this.position, link: true }});
+  }
+
+  
+  createPage(){
+    this.dialog.open(PositionLinkSetupComponent, {data: { position: this.position, link: false }});
   }
 
   ignore = (): void => {

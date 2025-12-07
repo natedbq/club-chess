@@ -15,23 +15,26 @@
         </td>
         <td style="vertical-align: top; width: 600px">
             <app-tool-menu [backgroundColor]="'var(--gray)'" [height]="'800px'">
-                <app-tool [name]="'Search'" [icon]="'search'">
-                    <app-study-search></app-study-search>
-                </app-tool>
                 <app-tool [name]="'Info'" [icon]="'book'">
                     <app-study-title></app-study-title>
                     <app-move-editor></app-move-editor>
-                    <app-study-description></app-study-description>
+                    <app-plan-view></app-plan-view>
                     <app-tags-edit></app-tags-edit>
                     <app-tags-select></app-tags-select>
                 </app-tool >
+                <app-tool [name]="'Lecture'" [icon]="'journal'" [onSelect]="toLecture">
+                    <app-study-lecture></app-study-lecture>
+                </app-tool>
+                <app-tool [name]="'Search'" [icon]="'search'">
+                    <app-study-search></app-study-search>
+                </app-tool>
                 <app-tool [name]="'Explore'" [icon]="'compass'">
                     <app-explore></app-explore>
                     <app-engine-explore></app-engine-explore>
                 </app-tool>
-                <app-tool [name]="'Paint'" [icon]="'brush'">
+                <!-- <app-tool [name]="'Paint'" [icon]="'brush'">
                     <app-drawing-controls></app-drawing-controls>
-                </app-tool>
+                </app-tool> -->
                 <app-tool [name]="'Debug Info'" [icon]="'bug'">
                     <app-dev-tools></app-dev-tools>
                 </app-tool>

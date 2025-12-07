@@ -8,7 +8,7 @@ import { StudyNavigationService } from "../study-navigation/study-navigation.ser
 import { SettingsService } from "../settings/settings.service";
 import { Layer } from "konva/lib/Layer";
 import { ActivateStudyService } from "../study/activate-study.service";
-import { BehaviorSubject } from "rxjs";
+import { BehaviorSubject, of } from "rxjs";
 
 @Injectable({
   providedIn: 'root'
@@ -21,6 +21,13 @@ export class DrawingService {
     private strokeWidth = 6;
     private startCoord: coord = {x:0,y:0};
     private stopCoord: coord = {x:0,y:0};
+    private scale = 1;
+    private flip = false;
+    
+    private _drawData = new BehaviorSubject<string>('');
+    drawData$ = this._drawData.asObservable();
+    private _cnavas = new BehaviorSubject<string>('');
+    cnavas$ = this._cnavas.asObservable();
 
     
     private _shape = new BehaviorSubject<string>('none');
@@ -32,11 +39,9 @@ export class DrawingService {
     constructor(private router: Router, private studyNavService: StudyNavigationService, 
         private settingsService: SettingsService,
         private activateStudyService: ActivateStudyService){
-        this.scanForCanvas();
         this.router.events.subscribe(event => {
             this.stage = null;
               if (event instanceof NavigationStart) {
-                this.scanForCanvas();
                 this.tries = 0;
                 this.color = 'red'
                 this.stage = null;
@@ -46,15 +51,6 @@ export class DrawingService {
             
               }
             });
-        this.studyNavService.moveDetail$.subscribe((m) => {
-            this.scanForCanvas();
-            this.clearPreview();
-            this.draw();
-        });
-        this.settingsService.showPlans$.subscribe((p) => {
-            this.clear();
-            this.draw();
-        })
     }
 
     clearPreview(){
@@ -62,67 +58,57 @@ export class DrawingService {
     }
 
     start(x: number, y: number){
-        if(this._shape.value == 'none'){
-            return;
-        }
-        let rect = document.getElementById('canvas')?.getBoundingClientRect();
+        let rect = document.getElementById(this._cnavas.value)?.getBoundingClientRect();
 
         if(rect){
-            let squareSize = (rect?.right - rect?.left) / 8;
+            let squareSize = (800 / 8) * this.scale;
     
-            this.startCoord = <coord>{x: Math.floor((x - rect.left) / squareSize), y: Math.floor((y -  rect.top) / squareSize)};
+            this.startCoord = <coord>{
+                x: Math.abs(Math.floor(((x - rect.left) / (squareSize*this.scale)) * this.scale) - (this.flip ? 0: 7)), 
+                y: Math.abs(Math.floor(((y -  rect.top) / (squareSize*this.scale)) * this.scale) - (this.flip ? 7: 0))
+            };
         }
     }
     stop(x: number, y: number){
-        if(this._shape.value == 'none'){
-            return;
-        }
-        const rect = document.getElementById('canvas')?.getBoundingClientRect();
+        const rect = document.getElementById(this._cnavas.value)?.getBoundingClientRect();
 
         if(rect){
-            let squareSize = (rect?.right - rect?.left) / 8
+            let squareSize = (800 / 8) * this.scale;
+            if(x < 0 || y < 0 || x - rect.left > squareSize * 8 || y - rect.bottom > squareSize * 8){
+                return;
+            }
     
-            this.stopCoord = <coord>{x: Math.floor((x - rect.left) / squareSize), y: Math.floor((y -  rect.top) / squareSize)};
+            this.stopCoord = <coord>{
+                x: Math.abs(Math.floor(((x - rect.left) / (squareSize*this.scale)) * this.scale) - (this.flip ? 0: 7)), 
+                y: Math.abs(Math.floor(((y -  rect.top) / (squareSize*this.scale)) * this.scale) - (this.flip ? 7: 0))
+            };
             this.addShape();
         }
     }
 
     public undo(){
-        let position = this.studyNavService.getPointer()?.pointer;
-        if(position){
-            let index = position.plans.lastIndexOf(';');
-            if(index > 0){
-                position.plans = position.plans.substring(0, index);
-                this.draw();
-                position.isDirty = true;
-            }else if(position.plans.length > 0){
-                position.plans = '';
-                this.draw();
-                position.isDirty = true;
-            }
+        let index = this._drawData.value.lastIndexOf(';');
+        if(index > 0){
+            this._drawData.next(this._drawData.value.substring(0, index));
+        }else if(this._drawData.value.length > 0){
+            this._drawData.next('');
         }
+        this.draw();
     }
 
     addShape(){
-        if(this._shape.value == 'none'){
-            return;
-        }
         if(this.startCoord.x < 0 || this.stopCoord.x < 0
          || this.startCoord.x > 7 || this.stopCoord.x > 7
          || this.stopCoord.y < 0 || this.stopCoord.y < 0
          || this.startCoord.y > 7 || this.stopCoord.y > 7){
             return;
          }
-         let position = this.studyNavService.getPointer()?.pointer;
-         if(position){
-            if(this.startCoord.x == this.stopCoord.x && this.startCoord.y == this.stopCoord.y){
-                position.plans = this.addCircle(position.plans);
-            }else{
-                position.plans = this.addArrow(position.plans);
-            }
-            position.isDirty = true;
-            this.draw();
-         }
+        if(this.startCoord.x == this.stopCoord.x && this.startCoord.y == this.stopCoord.y){
+            this._drawData.next(this.addCircle(this._drawData.value));
+        }else{
+            this._drawData.next(this.addArrow(this._drawData.value));
+        }
+        this.draw();
     }
     public addMovePreview(x1:number,y1:number,x2:number,y2:number){
         if(this.stage){
@@ -134,8 +120,8 @@ export class DrawingService {
 
     drawHint(x:number,y:number){
         if(this.stage){
-            let plan = `;circle.blue.${x}.${y}`;
-            this.previewLayerData = this.addOrRemovePlan(plan, this.previewLayerData);
+            let plan = `;circle.blue.${Math.abs(x - (this.flip ? 0 : 7))}.${Math.abs(y - (this.flip ? 7 : 0))}`;
+            this._drawData.next(plan);
             this.draw();
         }
     }
@@ -180,30 +166,40 @@ export class DrawingService {
         return dataCopy;
     }
 
-    scanForCanvas(){
-        if(this.stage){
-            return;
-        }
 
-        const el = document.getElementById('canvas');
-        if(el || this.tries >= 100){
-            this.initiate();
-        }else{
-            setTimeout(() => {
-                this.tries += 1;
-                this.scanForCanvas();
-                
-            }, 100);
+    setCanvas(id: string, scale: number = 1): Promise<any> {
+        if(id == this._cnavas.value){
+            return new Promise((resolve) => {resolve(<any>{})});
         }
+        return new Promise((resolve, reject) => {
+            const interval = 200;
+            let elapsed = 0;
+
+            const check = () => {
+                const el = document.getElementById(id);
+                if (el) {
+                    this.stage = new Konva.Stage({
+                        container: id,
+                        width: 800 * scale,
+                        height: 800 * scale
+                    });
+                    this.scale = scale;
+                    this._cnavas.next(id);
+                    resolve(el);
+                } else if (elapsed >= 2000) {
+                    reject(new Error("Timeout waiting for element: " + id));
+                } else {
+                    elapsed += interval;
+                    setTimeout(check, interval);
+                }
+            };
+
+            check();
+        });
     }
 
-    initiate(){
-        this.stage = new Konva.Stage({
-            container: "canvas",
-            width: 800,
-            height: 800
-        });
-        this.draw();
+    setDrawData(data: string){
+        this._drawData.next(data);
     }
 
     clear() {
@@ -213,26 +209,43 @@ export class DrawingService {
         }
     }
 
+    clearStage(){
+        this.stage = null;
+        this._cnavas.next(crypto.randomUUID());
+    }
+
+    setInvertedOrientation(flip: boolean){
+        this.flip = flip;
+    }
+
     drawOnLayer(layer: Konva.Layer, shape: string){
         let vars = shape.split(".");
+        let x = (Math.abs(Number(vars[2]) - (this.flip?0:7))   * 100 + 50)*this.scale;
+        let y = (Math.abs(Number(vars[3]) - (this.flip?7:0)) * 100 + 50)*this.scale;
         if(vars[0] == 'circle'){
             let circle = new Konva.Circle({
-                x: Number(vars[2]) * 100 + 50,
-                y: Number(vars[3]) * 100 + 50,
-                radius: 50,
+                x: x,
+                y: y,
+                radius: 50*this.scale,
                 stroke: getComputedStyle(document.documentElement).getPropertyValue('--'+vars[1]).trim(),
-                strokeWidth: this.strokeWidth
+                strokeWidth: this.strokeWidth * this.scale
             });
             layer.add(circle);
         }
         if(vars[0] == 'arrow'){
+            let x1 = (Math.abs(Number(vars[4]) - (this.flip?0:7)) * 100 + 50) * this.scale;
+            let y1 = (Math.abs(Number(vars[5]) - (this.flip?7:0)) * 100 + 50)*this.scale;
             let arrow = new Konva.Arrow({
-                points: [Number(vars[2]) * 100 + 50, Number(vars[3]) * 100 + 50, Number(vars[4]) * 100 + 50, Number(vars[5]) * 100 + 50],
+                points: [
+                    x, 
+                    y, 
+                    x1, 
+                    y1],
                 fill: getComputedStyle(document.documentElement).getPropertyValue('--'+vars[1]).trim(),
                 stroke: getComputedStyle(document.documentElement).getPropertyValue('--'+vars[1]).trim(),
-                strokeWidth: this.strokeWidth,
-                pointerLength: 20,
-                pointerWidth: 20
+                strokeWidth: this.strokeWidth * this.scale,
+                pointerLength: 20 * this.scale,
+                pointerWidth: 20 * this.scale
             });
             layer.add(arrow);
         }
@@ -244,14 +257,11 @@ export class DrawingService {
 
             var layer = new Konva.Layer({});
 
-            if(!this.activateStudyService.isActive() || this.settingsService.showPlans()){
-                this.stage.add(layer);
-                let position = this.studyNavService.getPointer()?.pointer;
+            this.stage.add(layer);
 
-                position?.plans.split(';').forEach((s) => {
-                    this.drawOnLayer(layer, s);
-                })
-            }
+            this._drawData.value.split(';').forEach((s) => {
+                this.drawOnLayer(layer, s);
+            });
 
 
             var previewLayer = new Konva.Layer({});

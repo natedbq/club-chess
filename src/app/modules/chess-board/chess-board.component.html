@@ -1,10 +1,11 @@
 
 
-<div *ngIf="!isPreview" id="canvas" class="canvas"></div>
+<div *ngIf="mode != 'preview'" id="canvas" class="canvas"></div>
+<div id="hint-layer" class="canvas"></div>
 <table>
     <tr>
         <td style="padding-left: 10px">
-            <div id="board" class="chess-board" [ngClass]="{'small': isPreview}"  #chessBoard>
+            <div id="board" class="chess-board" [ngClass]="{'small': mode == 'preview', 'medium': mode == 'static'}"  #chessBoard>
                 <div *ngIf="flipMode">
                     <!--As Black-->
                     <div *ngFor="let row of chessBoardView; let x = index" class="row">
@@ -14,7 +15,8 @@
                             'last-move': isSquareLastMove(x, 7-y),
                             'king-in-check': isSquareChecked(x, 7-y),
                             'promotion-square': isSquarePromotionSquare(x, 7-y),
-                            'small': isPreview
+                            'small': mode == 'preview',
+                            'medium': mode == 'static'
                 
                         }
                             
@@ -23,8 +25,8 @@
                             <div [ngClass]="{'safe-square': isSquareSafeForSelectedPiece(x, 7-y)}"></div>
                 
                             <img #pieceImage *ngIf="piece" [src]="pieceImagePaths[piece]" [alt]="piece" class="piece"
-                                [ngClass]="{'small': isPreview}" cdkDrag (cdkDragStarted)="onDragStart(x,7-y,pieceImage)" 
-                                [cdkDragDisabled]="isPreview || locked"
+                                [ngClass]="{'small': mode == 'preview', 'medium': mode == 'static'}" cdkDrag (cdkDragStarted)="onDragStart(x,7-y,pieceImage)" 
+                                [cdkDragDisabled]="mode != 'game' || locked"
                                 (cdkDragEnded)="onDragEnd($event,pieceImage)">
                         </div>
                     </div>
@@ -38,7 +40,8 @@
                             'last-move': isSquareLastMove(7-x, y),
                             'king-in-check': isSquareChecked(7-x, y),
                             'promotion-square': isSquarePromotionSquare(7-x, y),
-                            'small': isPreview,
+                            'small': mode == 'preview',
+                            'medium': mode == 'static'
                 
                         }
                             
@@ -47,8 +50,8 @@
                             <div [ngClass]="{'safe-square': isSquareSafeForSelectedPiece(7-x, y)}"></div>
                 
                             <img #pieceImage *ngIf="piece" [src]="pieceImagePaths[piece]" [alt]="piece" class="piece"
-                                [ngClass]="{'small': isPreview}" cdkDrag (cdkDragStarted)="onDragStart(7-x,y,pieceImage)" 
-                                [cdkDragDisabled]="isPreview || locked"
+                                [ngClass]="{'small': mode == 'preview', medium: mode == 'static'}" cdkDrag (cdkDragStarted)="onDragStart(7-x,y,pieceImage)" 
+                                [cdkDragDisabled]="mode != 'game' || locked"
                                 (cdkDragEnded)="onDragEnd($event,pieceImage)" >
                         </div>
                     </div>
@@ -56,7 +59,7 @@
             
             </div>
             
-            <button class="btn b1" *ngIf="!isPreview" (click)="flipBoard()">Flip</button>
+            <button class="btn b1" *ngIf="mode == 'game'" (click)="flipBoard()">Flip</button>
             
             <h2 *ngIf="gameOverMessage" class="game-over-message">
                 {{gameOverMessage}}

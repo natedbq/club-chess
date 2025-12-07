@@ -1,3 +1,5 @@
+import { last } from "rxjs";
+import { Coord } from "../modules/chess-board/external-board-control.service";
 import { columns } from "../modules/chess-board/models";
 import { ChessBoard } from "./chess-board";
 import { CastleState, Color, FENChar, LastMove } from "./models";
@@ -18,9 +20,17 @@ export class FENConverter {
         lastMove: LastMove | undefined,
         fiftyMoveRuleCounter: number,
         numberOfFullMoves: number,
-        castleState: CastleState
+        castleState: CastleState,
+        enPassantCoord: Coord | undefined
     ): string {
         let FEN: string = "";
+
+        let enPassant = '-';
+        if(enPassantCoord){
+            enPassant = this.constructEnPassant(enPassantCoord);
+        }else{
+            enPassant = this.enPassantPosibility(lastMove,playerColor);
+        }
 
         for (let i = 7; i >= 0; i--) {
             let FENRow: string = "";
@@ -57,10 +67,58 @@ export class FENConverter {
         FEN += " " + player;
         //FEN += " " + this.castlingAvailability(board);
         FEN += " " + castleStateFEN
-        FEN += " " + this.enPassantPosibility(lastMove, playerColor);
+        FEN += " " + enPassant;
         FEN += " " + fiftyMoveRuleCounter * 2;
         FEN += " " + numberOfFullMoves;
         return FEN;
+    }
+
+    public constructEnPassant(enPassant: Coord): string{
+        return "" +
+                'abcdefgh'.charAt(enPassant?.x ?? 0) + 
+                ((enPassant?.y ?? 0) + 1);
+    }
+
+    public static FENCharToPiece(fenChar: FENChar): Piece | null {
+        if(fenChar == FENChar.BlackPawn){
+            return new Pawn(Color.Black);
+        }
+        if(fenChar == FENChar.BlackKnight){
+            return new Knight(Color.Black);
+        }
+        if(fenChar == FENChar.BlackBishop){
+            return new Bishop(Color.Black);
+        }
+        if(fenChar == FENChar.BlackRook){
+            return new Rook(Color.Black);
+        }
+        if(fenChar == FENChar.BlackQueen){
+            return new Queen(Color.Black);
+        }
+        if(fenChar == FENChar.BlackKing){
+            return new King(Color.Black);
+        }
+
+        if(fenChar == FENChar.WhitePawn){
+            return new Pawn(Color.White);
+        }
+        if(fenChar == FENChar.WhiteKnight){
+            return new Knight(Color.White);
+        }
+        if(fenChar == FENChar.WhiteBishop){
+            return new Bishop(Color.White);
+        }
+        if(fenChar == FENChar.WhiteRook){
+            return new Rook(Color.White);
+        }
+        if(fenChar == FENChar.WhiteQueen){
+            return new Queen(Color.White);
+        }
+        if(fenChar == FENChar.WhiteKing){
+            return new King(Color.White);
+        }
+
+        return null;
     }
 
     public static getPlayer(fen: string): Color{
@@ -219,13 +277,11 @@ export class BoardUtility {
 
         let rowOfInterest = rows[7-row];
         let colOfInterest: string | null = null;
-        console.log(rowOfInterest, fen.split(" ")[0])
         for(let i = 0; i < rowOfInterest.length && i <= col; i = i){
             let c = rowOfInterest[i];
 
             if(i == col){
                 colOfInterest = c;
-                console.log()
                 i = 8;
             }
             if(/\d+/.test(c)){

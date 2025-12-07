@@ -8,6 +8,10 @@
     margin-right:8px;
   }
 
+  .tiny-text{
+    font-size: 12px;
+  }
+
   .title {
     height: 115px;
     max-height: 115px;

@@ -106,6 +106,7 @@ export class PositionService {
     p.isKeyPosition = position.isKeyPosition;
     p.isActive = position.isActive;
     p.positions = [];
+    p.link = position.link;
     return this.http.post(`${this.api}?userId=${this.userService.getUserId()}`, p).pipe(finalize(() => {
         position.isDirty = false;
     }));

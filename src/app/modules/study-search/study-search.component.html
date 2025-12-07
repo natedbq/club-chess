@@ -7,6 +7,6 @@
 <div>
     <div *ngFor="let res of searchResults" class="result">
         <h4>{{res.name}}<span *ngIf="res.title"> ({{res.title}})</span></h4>
-        <app-chess-board [isPreview]="true" [moveData]="res.moveData" (click)="select(res)"> </app-chess-board>
+        <app-chess-board [mode]="'preview'" [moveData]="res.moveData" (click)="select(res)"> </app-chess-board>
         </div>
 </div>

@@ -1,0 +1,57 @@
+<div class="container">
+    <div class="flex" *ngIf="book">
+        <div class="label">{{book?.title}}</div>
+        <i class="bi bi-chevron-right"></i>
+        <div class="label">{{chapter?.title}}</div>
+        <i class="bi bi-chevron-right"></i>
+        <div class="label">{{page.title}}</div>
+    </div>
+<div id="plan-view-canvas" class="canvas"></div>
+<div *ngIf="book">
+    <table>
+        <tr>
+            <td class="board-editor">
+                <div id="board" class="chess-board" #chessBoard>
+                    <div *ngIf="flipMode">
+                        <div *ngFor="let row of chessBoardView; let r = index" class="board-row">
+                            <div *ngFor="let piece of row.reverse(); let c = index" class="square">
+                                <div class="square-content" 
+                                    [ngClass]="{
+                                        'light': (r % 2 == 0 && c % 2 == 0) || (r % 2 != 0 && c % 2 != 0),
+                                        'dark' : (r+1 % 2 == 0 && c+1 % 2 == 0) || (r+1 % 2 != 0 && c+1 % 2 != 0),
+                                        'last-move': isLastMove(7-c,r)
+                                    }">
+                                    <img #pieceImage *ngIf="piece" [src]="pieceImagePaths[piece]" class="piece">
+                                    <div *ngIf="enPassant && enPassant.x == abs(c - 7) && enPassant.y == r" class="enPassant">
+                                        x
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div *ngIf="!flipMode">
+                        <div *ngFor="let row of chessBoardView.reverse(); let r = index" class="board-row">
+                            <div *ngFor="let piece of row; let c = index" class="square">
+                                <div class="square-content"
+                                    [ngClass]="{
+                                        'light': (r % 2 == 0 && c % 2 == 0) || (r % 2 != 0 && c % 2 != 0),
+                                        'dark' : (r+1 % 2 == 0 && c+1 % 2 == 0) || (r+1 % 2 != 0 && c+1 % 2 != 0),
+                                        'last-move': isLastMove(c,7-r)
+                                    }">
+                                    <img #pieceImage *ngIf="piece" [src]="pieceImagePaths[piece]" class="piece">
+                                    <div *ngIf="enPassant && enPassant.x == c && enPassant.y == abs(r - 7)" class="enPassant">
+                                        x
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </td>
+        </tr>
+    </table>
+    <div class="page-text">
+        {{page.text}}
+    </div>
+</div>
+</div>

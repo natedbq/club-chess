@@ -20,6 +20,14 @@
     height: 240px;
 }
 
+.chess-board.medium {
+    display: flex;
+    justify-content: center;
+    flex-direction: column-reverse;
+    width: 480px;
+    height: 480px;
+}
+
 
 .rotated {
     transform: rotate(180deg);
@@ -44,6 +52,11 @@
 .square.small {
     height: 30px;
     width: 30px;
+}
+
+.square.medium {
+    height: 60px;
+    width: 60px;
 }
 
 .game-over-message {
@@ -83,6 +96,10 @@
 
 .piece.small {
     width: 25px;
+}
+
+.piece.medium {
+    width: 50px;
 }
 
 .selected-square {

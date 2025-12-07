@@ -1,0 +1,46 @@
+.chapter-head {
+    margin-bottom: 10px;
+    width: 100%;
+    display: flex;
+    align-items: center;  
+    cursor: pointer;
+}
+
+.btn-icon {
+    background-color: transparent;
+}
+
+.book-head {
+    display: flex;
+    font-size: 30px;
+    align-items: center;  
+    cursor: pointer;
+}
+.book-page{
+    display: flex;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    padding-left: 10px;
+    user-select: none;
+    cursor: pointer;
+}
+
+.book-page:hover {
+    background-color: var(--gray);
+}
+
+.btn-delete-black {
+    color: black;
+}
+
+.btn-delete-black:hover{
+    color: var(--red);
+}
+
+.chapter-container{
+    background-color: var(--gray-2);
+    padding: 12px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+}

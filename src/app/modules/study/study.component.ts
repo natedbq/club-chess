@@ -1,6 +1,6 @@
 import { Component, HostListener, OnInit } from '@angular/core';
 import { ActivatedRoute, NavigationStart, Router } from '@angular/router';
-import { Color, ExploreNode, MoveData, Study, TaggedObject } from '../../chess-logic/models';
+import { Color, ExploreNode, MoveData, Study, TaggedObject, UpdateType } from '../../chess-logic/models';
 import { StudyService } from '../../services/study.service';
 import { StudyNavigator } from './classes/study-navigator';
 import { PositionService } from '../../services/position.service';
@@ -13,6 +13,7 @@ import { GlobalValues, SettingsService } from '../settings/settings.service';
 import { ExternalBoardControlService } from '../chess-board/external-board-control.service';
 import { Subject, takeUntil } from 'rxjs';
 import { BoardUtility } from '../../chess-logic/FENConverter';
+import { DrawingService } from '../drawing/drawing.service';
 
 @Component({
   selector: 'app-study',
@@ -45,8 +46,11 @@ export class StudyComponent implements OnInit {
       private studyNavigationService: StudyNavigationService,
       private externalBoardControlService: ExternalBoardControlService,
       private activateStudyService: ActivateStudyService,
-      private settingsService: SettingsService
+      private settingsService: SettingsService,
+      private drawingService: DrawingService
     ) {
+      
+
       this.settingsService.pauseTime$.pipe(takeUntil(this.destroy$)).subscribe((t) => {
         this.pauseTime = t * 1000;
       })
@@ -117,6 +121,10 @@ export class StudyComponent implements OnInit {
     }
 
     ngOnInit(): void {
+    }
+
+    toLecture = () => {
+      this.studyNavigationService.alertUpdate(UpdateType.NavToLectureHome);
     }
 
     getPerspective = (): Color => {
@@ -342,6 +350,10 @@ export class StudyComponent implements OnInit {
             // console.log(
             //   JSON.stringify({name:m.name, mistakes:mistakesWeight, common:commonWeight, time:timeWeight, notVisited:notVisitedWeight, total:branchWeight })
             // );
+            if(mistakesWeight == 0){
+              console.log("Do I want this?");
+              branchWeight *= .25;
+            }
             
             let moveDelegation: MoveDelegation = new MoveDelegation(() => {
               if(this.doStudy){

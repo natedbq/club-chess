@@ -4,7 +4,7 @@
     <table >
         <tr class="explore-row header" *ngIf="explore">
             <td class="move">
-
+                {{short(calc(explore).grandTotal)}}
             </td>
             <td class="move">
                 ∑
@@ -39,7 +39,12 @@
             (mouseleave)="drawPreview(node)"
             (click)="select(node)">
             <td class="move">
-                {{(calc(node).plays >= 1 ? (calc(node).plays | number: '1.0-0'): '&#60;1')}}%
+                <div>
+                    {{(calc(node).plays >= 1 ? (calc(node).plays | number: '1.0-0'): '&#60;1')}}%
+                </div>
+                <div class="tiny-text">
+                    {{short(calc(node).nodeTotal)}}
+                </div>
             </td>
             <td class="move">
                 {{node.san}}

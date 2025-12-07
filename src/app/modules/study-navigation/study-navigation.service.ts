@@ -10,6 +10,8 @@ import { MoveDelegator } from '../../chess-logic/moveDelegator';
 import { LichessService } from '../../services/lichess.service';
 import { GlobalValues } from '../settings/settings.service';
 import { FIFOCache } from '../../utilities/fifo-cache';
+import { BookService } from '../../services/book.service';
+import { ActivateStudyService } from '../study/activate-study.service';
 
 @Injectable({
   providedIn: 'root'
@@ -33,7 +35,7 @@ export class StudyNavigationService {
     updates$ = this._updates.asObservable();
 
     constructor(private router: Router, private studyService: StudyService, private positionService: PositionService,
-      private lichessService: LichessService
+      private lichessService: LichessService, private activateStudyService: ActivateStudyService, private bookService: BookService
     ) {
       this.studyPointer = new StudyPointer(null);
       this.study = null;
@@ -50,6 +52,12 @@ export class StudyNavigationService {
         });
     }
 
+    
+
+    getBook(){
+      return this.study?.books ?? [];
+    }
+
     alertUpdate(type: UpdateType){
       this._updates.next(type);
     }
@@ -58,21 +66,28 @@ export class StudyNavigationService {
         return this.studyService.getStudy(id).subscribe(s => {
             this.study = s;
   
-            if(this.study.positionId){
-                return this.positionService.getByParentId(this.study.positionId, 7).subscribe(children => {
-                    if(this.study?.position?.positions){
-                        this.study.position.positions = children;
-                    }
-                    
-                    this.studyPointer = new StudyPointer(null, this.study?.position);
-                    this.root = this.study?.position ?? null;
-                    this._study.next(this.study);
-                    this.makeMove(this.studyPointer?.pointer ?? null, 'navigator', 'load');
-                    
-                    return s;
+
+            return this.bookService.getBookByStudyId(id).subscribe((books) => {
+                if(this.study){
+                  this.study.books = books;
+                }
+                if(this.study?.positionId){
+                      return this.positionService.getByParentId(this.study.positionId, 7).subscribe(children => {
+                        if(this.study?.position?.positions){
+                            this.study.position.positions = children;
+                        }
+                        
+                        this.studyPointer = new StudyPointer(null, this.study?.position);
+                        this.root = this.study?.position ?? null;
+                        this._study.next(this.study);
+                        this.makeMove(this.studyPointer?.pointer ?? null, 'navigator', 'load');
+                        
+                        return s;
+                    });
+                  }
+                  return of();
                 });
-            }
-            return of();
+                
         });
     }
 
@@ -427,7 +442,6 @@ export class StudyNavigationService {
         if(careIfActive){
           let filteredVariations: MoveDetail[] = [];
           variations.forEach(v => {
-            console.log(v.name, v.position?.liveData.isActive)
             if(v.position?.isActive && v.position.liveData.isActive){
               filteredVariations.push(v);
             }
@@ -578,7 +592,6 @@ export class StudyNavigationService {
       }
     
       private printTreeHelper(p: StudyPointer | null, depth: number){
-        console.log(p?.pointer?.id);
         if(p == null){
             return;
         }

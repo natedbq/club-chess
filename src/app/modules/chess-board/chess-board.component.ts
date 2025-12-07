@@ -20,7 +20,7 @@ import { Router } from '@angular/router';
   styleUrls: ['./chess-board.component.css']
 })
 export class ChessBoardComponent implements OnInit, OnDestroy, OnChanges {
-  @Input() isPreview: boolean = false;
+  @Input() mode: string = 'game'; // game | preview | static
   @Input() moveData: MoveData | null = null;
   studyId: string | null = null;
   studyTitle: string | null = null;
@@ -125,7 +125,7 @@ export class ChessBoardComponent implements OnInit, OnDestroy, OnChanges {
         this.moveSound(new Set<MoveType>([this.pickSoundForNavigator()]));
       }
       this.lastFEN = this.moveData.move?.fen ?? '-';
-      if(!this.isPreview || this.previewFrom == ''){
+      if(this.mode == 'game' || this.previewFrom == ''){
         this.previewFrom = this.moveData.move?.from ?? '';
         this.previewTo = this.moveData.move?.to ?? ''
       }
@@ -135,7 +135,7 @@ export class ChessBoardComponent implements OnInit, OnDestroy, OnChanges {
 
 
   onDragStart(x:number, y:number, element: HTMLElement): void {
-    if(this.isPreview || this.activateStudyService.isBoardLocked()){
+    if(this.mode != 'game' || this.activateStudyService.isBoardLocked()){
       return;
     }
 
@@ -208,7 +208,7 @@ export class ChessBoardComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   public isSquareLastMove(x: number, y: number): boolean {
-    if(this.isPreview){
+    if(this.mode != 'game'){
       let from_colum = "abcdefgh".indexOf(this.previewFrom[0] ?? '-');
         let from_rank = (parseInt(this.previewFrom[1] ?? "0")) - 1;
         let to_column = "abcdefgh".indexOf(this.previewTo[0] ?? '-');
@@ -249,7 +249,7 @@ export class ChessBoardComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   private selectingPiece(x: number, y: number): void {
-    if(this.isPreview || this.activateStudyService.isBoardLocked()){
+    if(this.mode != 'game' || this.activateStudyService.isBoardLocked()){
       // if(!this.flipMode){
       //   this.drawingService.addShape(y,7-x);
       // }else{

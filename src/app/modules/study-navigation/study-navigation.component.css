@@ -44,6 +44,5 @@
 
 .move {
     pointer-events: auto !important;
-    z-index: 9999;
     position: relative;
   }

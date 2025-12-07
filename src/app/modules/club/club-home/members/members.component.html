@@ -14,9 +14,9 @@
             <tr>
                 <th></th>
                 <th></th>
-                <th><input type="text" [(ngModel)]="usernameFilter" (ngModelChange)="filter()" class="edit text-input"/></th>
-                <th><input type="text" [(ngModel)]="firstFilter" (ngModelChange)="filter()" class="edit text-input"/></th>
-                <th><input type="text" [(ngModel)]="lastFilter" (ngModelChange)="filter()" class="edit text-input"/></th>
+                <th><input type="text" [(ngModel)]="usernameFilter" (ngModelChange)="filter()" class="edit text-input" [placeholder]="'search'"/></th>
+                <th><input type="text" [(ngModel)]="firstFilter" (ngModelChange)="filter()" class="edit text-input" [placeholder]="'search'"/></th>
+                <th><input type="text" [(ngModel)]="lastFilter" (ngModelChange)="filter()" class="edit text-input" [placeholder]="'search'"/></th>
             </tr>
         </thead>
         <tbody>

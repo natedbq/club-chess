@@ -73,4 +73,8 @@ export class ClubService {
       return Club.toClub(club);
     }));
   }
+
+  public createClub(title: string, description: string) {
+    return this.http.post<{name: string, description: string}>(this.api,{name: title, description});
+  }
 }

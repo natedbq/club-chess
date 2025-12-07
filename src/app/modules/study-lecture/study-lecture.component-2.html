@@ -1,0 +1,44 @@
+<h1>Study Lecture</h1>
+<div class="action-container">
+        
+        <button class="btn btn-icon btn-commit" *ngIf="canSave()"
+             (click)="save()"><i class="bi bi-floppy"></i></button>
+        <button class="btn btn-icon btn-commit" (click)="toggleEdit()"><i class="bi bi-pencil"></i></button>
+</div>
+<div>
+    <div class="flex"><button class="btn btn-icon"><i class="bi bi-plus"></i></button><h1>Modules</h1></div>
+    <!-- book -->
+        <div *ngFor="let book of books; let b = index" class="full-width book-container">
+            <div class="inline-block flex">
+                <div class="book-head flex" (click)="expandBook(book)" [ngClass]="{'dirty': book.book.isDirty}">
+                    <div>{{book.book.title}}</div>
+                </div>
+            </div>
+            <div >
+                <div *ngIf="book.expand" class="book-container">
+                    <!-- chapter -->
+                    <div [ngClass]="{'chapter-container': expandChapter(chapter)}" *ngFor="let chapter of book.book.chapters; let c = index">
+                            <div>
+                                <div class="chapter-head" (click)="toggleExpandChapter(chapter)"
+                                    [ngClass]="{'dirty': chapter.isDirty}" [id]="'chapter_'+b+'_'+c">
+                                    <div  class="inline-block" >{{chapter.title}}</div>
+                                </div>
+                            </div>
+                            <div >
+                                <div *ngIf="expandChapter(chapter)">
+                                    <div *ngFor="let page of filterHidden(chapter.pages); let p = index" class="full-width">
+                                        <!-- page -->
+                                        <div *ngIf="!page.hide" class="book-page" [ngClass]="{'dirty': page.isDirty}">
+                                            <div class="page-title">{{p+1}}. {{page.title}}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        
+                        
+                    </div>
+            </div>
+        </div>
+    </div>
+    
+</div>
