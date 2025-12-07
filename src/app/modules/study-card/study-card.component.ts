@@ -1,6 +1,5 @@
 import { Component, Input, OnChanges, SimpleChanges } from "@angular/core";
 import { ActivateStudyService } from "../study/activate-study.service";
-import { DrawingService } from "../drawing/drawing.service";
 import { FloatingImageService } from "../../services/floating-image/floating-image.service";
 import { Router } from "@angular/router";
 import { MoveDelegation, MoveDelegator } from "../../chess-logic/moveDelegator";

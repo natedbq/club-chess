@@ -5,7 +5,7 @@ import { PositionService } from "../../services/position.service";
 import { Coord } from "../chess-board/external-board-control.service";
 import { StudyNavigationService } from "../study-navigation/study-navigation.service";
 import { FENConverter } from "../../chess-logic/FENConverter";
-import { DrawingService } from "../drawing/drawing.service";
+import { Kanvas } from "../drawing/drawing-controls.component";
 
 
 @Component({
@@ -14,7 +14,7 @@ import { DrawingService } from "../drawing/drawing.service";
   styleUrls: ['./plan-view.component.css']
 })
 export class PlanViewComponent {
-
+    kanvas: Kanvas;
     study: Study | null = null;
     book: Book | null = null;
     chapter: Chapter | null = null;
@@ -47,14 +47,21 @@ export class PlanViewComponent {
       flipMode = true;
       public chessBoardView: (FENChar | null)[][] = new Array(8).fill(Array(8).fill(null));
 
-  constructor(private drawingService: DrawingService, private studyNavService: StudyNavigationService){
-    this.studyNavService.moveDetail$.subscribe((move) => {
-      console.log("Am i a zombie!?");
+  constructor(private studyNavService: StudyNavigationService){
       let study = this.studyNavService.getStudy();
       this.study = study;
       if(study){
         this.flipMode = study.perspective == Color.Black;
       }
+      this.kanvas = new Kanvas("plan-view-canvas",.45,this.flipMode);
+    this.studyNavService.moveDetail$.subscribe((move) => {
+      let study = this.studyNavService.getStudy();
+      this.study = study;
+      if(study){
+        this.flipMode = study.perspective == Color.Black;
+        this.kanvas.setInvertedOrientation(this.flipMode);
+      }
+      console.log("Am i a zombie!?");
       if(move?.position){
         this.link = move.position.link;
         if(move.position.link != ''){
@@ -86,24 +93,25 @@ export class PlanViewComponent {
               this.toY = parseInt(this.page.to[1]) - 1;
             }
             this.loadFromFEN();
-            this.drawingService.setCanvas("plan-view-canvas",.45).then(() => {
-              this.drawingService.setDrawData(this.page.plans);
-              this.drawingService.setInvertedOrientation(this.flipMode);
-              this.drawingService.draw();
+            this.kanvas.openKanvas().then(() => {
+              this.kanvas.setDrawData(this.page.plans);
+              this.kanvas.draw();
             });
           }else{
-            this.clear();
+            this.kanvas.clear();
+            this.book = null;
           }
         }else{
-            this.clear();
+            this.kanvas.clear();
+            this.book = null;
         }
       }
     })
   }
 
   clear(){
-    this.drawingService.setCanvas("plan-view-canvas",.45).then(() => {
-            this.drawingService.clear();
+    this.kanvas.openKanvas().then(() => {
+            this.kanvas.clear();
             this.book = null;
             this.chapter = null;
             this.page = new Page('');
@@ -116,9 +124,9 @@ export class PlanViewComponent {
 
   flipBoard() {
           this.flipMode = !this.flipMode;
-          this.drawingService.clear();
-          this.drawingService.setInvertedOrientation(this.flipMode);
-          this.drawingService.draw();
+          this.kanvas.clear();
+          this.kanvas.setInvertedOrientation(this.flipMode);
+          this.kanvas.draw();
           this.page.whitePerspective = !this.flipMode;
           this.page.isDirty = true;
       }

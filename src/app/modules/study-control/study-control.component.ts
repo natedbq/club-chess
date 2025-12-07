@@ -1,6 +1,5 @@
 import { Component } from "@angular/core";
 import { ActivateStudyService } from "../study/activate-study.service";
-import { DrawingService } from "../drawing/drawing.service";
 import { FloatingImageService } from "../../services/floating-image/floating-image.service";
 import { Router } from "@angular/router";
 import { MoveDelegation, MoveDelegator } from "../../chess-logic/moveDelegator";
@@ -8,6 +7,7 @@ import { StudyNavigationService } from "../study-navigation/study-navigation.ser
 import { StudyService } from "../../services/study.service";
 import { ExternalBoardControlService } from "../chess-board/external-board-control.service";
 import { Color } from "../../chess-logic/models";
+import { Kanvas } from "../drawing/drawing-controls.component";
 
 @Component({
   selector: 'app-study-control',
@@ -16,10 +16,12 @@ import { Color } from "../../chess-logic/models";
 })
 export class StudyControlComponent {
     active = false;
+    kanvas: Kanvas;
 
-    constructor(private router: Router, private activateStudyService: ActivateStudyService, private drawingService: DrawingService, private floatingImageService: FloatingImageService,
+    constructor(private router: Router, private activateStudyService: ActivateStudyService, private floatingImageService: FloatingImageService,
         private studyNavService: StudyNavigationService, private studyService: StudyService
     ){
+        this.kanvas = new Kanvas("hint-layer",1,false);
         activateStudyService.play$.subscribe((p) => {
             this.active = p;
         });
@@ -31,16 +33,15 @@ export class StudyControlComponent {
         });
         this.studyNavService.moveDetail$.subscribe((m) => {
             console.log("Am I a zombie!?");
-            
-            this.drawingService.setCanvas("hint-layer").then(() => {
-                this.drawingService.clear();
-            });
+            this.kanvas.setInvertedOrientation(this.studyNavService.getStudy()?.perspective == Color.Black);
+            this.kanvas.openKanvas().then(() => {
+                this.kanvas.clear();
+            })
         });
     }
 
     public startStudy(){
         this.activateStudyService.startStudy();
-        this.drawingService.setShape('none');
         const study = this.studyNavService.getStudy();
         if(study?.id){
             this.studyService.study(study.id).subscribe();
@@ -67,8 +68,9 @@ export class StudyControlComponent {
                     }else{
                         x = 7 - x;
                     }
-                    this.drawingService.setCanvas("hint-layer").then(() => {
-                        this.drawingService.drawHint(x,y);
+
+                    this.kanvas.openKanvas().then(() => {
+                        this.kanvas.drawHint(x,y);
                     });
                 }
             });

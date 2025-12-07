@@ -8,7 +8,6 @@ import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog-compone
 import { FloatingImageService } from '../../services/floating-image/floating-image.service';
 import { StudyNavigationService } from '../study-navigation/study-navigation.service';
 import { LichessService } from '../../services/lichess.service';
-import { DrawingService } from '../drawing/drawing.service';
 import { ExternalBoardControlService } from '../chess-board/external-board-control.service';
 import { BoardUtility } from '../../chess-logic/FENConverter';
 

@@ -10,7 +10,6 @@ import {CdkDragEnd, CdkDragMove, CdkDragStart, DragDropModule} from '@angular/cd
 import { MoveDelegator } from '../../chess-logic/moveDelegator';
 import { StudyNavigationService } from '../study-navigation/study-navigation.service';
 import { ActivateStudyService } from '../study/activate-study.service';
-import { DrawingService } from '../drawing/drawing.service';
 import { ExternalBoardControlService } from './external-board-control.service';
 import { Router } from '@angular/router';
 
@@ -69,7 +68,6 @@ export class ChessBoardComponent implements OnInit, OnDestroy, OnChanges {
     private navService: StudyNavigationService, 
     private activateStudyService: ActivateStudyService,
     private externalControl: ExternalBoardControlService,
-    private drawingService: DrawingService,
     private router: Router) {
       this.router.events.subscribe(event => {
         this.destroy$.next();

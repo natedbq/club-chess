@@ -13,7 +13,6 @@ import { GlobalValues, SettingsService } from '../settings/settings.service';
 import { ExternalBoardControlService } from '../chess-board/external-board-control.service';
 import { Subject, takeUntil } from 'rxjs';
 import { BoardUtility } from '../../chess-logic/FENConverter';
-import { DrawingService } from '../drawing/drawing.service';
 
 @Component({
   selector: 'app-study',
@@ -46,8 +45,7 @@ export class StudyComponent implements OnInit {
       private studyNavigationService: StudyNavigationService,
       private externalBoardControlService: ExternalBoardControlService,
       private activateStudyService: ActivateStudyService,
-      private settingsService: SettingsService,
-      private drawingService: DrawingService
+      private settingsService: SettingsService
     ) {
       
 

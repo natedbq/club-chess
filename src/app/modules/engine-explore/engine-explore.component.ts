@@ -3,9 +3,9 @@ import { Router } from '@angular/router';
 import { Color, Evaluation, ExploreNode, Move, MoveData } from '../../chess-logic/models';
 import { StudyNavigationService } from '../study-navigation/study-navigation.service';
 import { LichessService } from '../../services/lichess.service';
-import { DrawingService } from '../drawing/drawing.service';
 import { ExternalBoardControlService } from '../chess-board/external-board-control.service';
 import { of, Subject, switchMap } from 'rxjs';
+import { Kanvas } from '../drawing/drawing-controls.component';
 
 @Component({
   selector: 'app-engine-explore',
@@ -42,9 +42,12 @@ export class EngineExploreComponent {
   moves4: string[] = [];
   uci4: string = '';
 
+  kanvas: Kanvas;
+
   constructor(private router: Router, private studyNavService: StudyNavigationService, private lichessService: LichessService,
-    private drawingService: DrawingService, private externalBoardControlService: ExternalBoardControlService
+    private externalBoardControlService: ExternalBoardControlService
   ){
+    this.kanvas = new Kanvas("hint-layer", 1, this.studyNavService.getStudy()?.perspective == Color.Black);
     this.studyNavService.study$.subscribe((study) => {
       this.isWhite = study?.perspective == Color.White;
       lichessService.explore(study?.position?.move?.fen ?? '', '').subscribe({
@@ -150,7 +153,9 @@ export class EngineExploreComponent {
 
     this.externalBoardControlService.click(x1,y1);
     this.externalBoardControlService.click(x2,y2);
-    this.drawingService.clearPreview();
+    this.kanvas.openKanvas().then(() => {
+      this.kanvas.clear();
+    })
   }
   drawPreview(index: number ){
     let uci: string|null = null;
@@ -184,7 +189,9 @@ export class EngineExploreComponent {
       x2 = 7 - x2;
     }
 
-    this.drawingService.addMovePreview(x1,y1,x2,y2);
+    this.kanvas.openKanvas().then(() => {
+      this.kanvas.addMovePreview(x1,y1,x2,y2);
+    });
   }
   
 }

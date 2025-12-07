@@ -8,9 +8,9 @@ import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog-compone
 import { FloatingImageService } from '../../services/floating-image/floating-image.service';
 import { StudyNavigationService } from '../study-navigation/study-navigation.service';
 import { LichessService } from '../../services/lichess.service';
-import { DrawingService } from '../drawing/drawing.service';
 import { ExternalBoardControlService } from '../chess-board/external-board-control.service';
 import { Utils } from '../../utilities/utils';
+import { Kanvas } from '../drawing/drawing-controls.component';
 
 @Component({
   selector: 'app-explore',
@@ -22,10 +22,12 @@ export class ExploreComponent {
   moveData: MoveData | null = null;
   explore: ExploreNode | null = null;
   isWhite: boolean = true;
+  kanvas: Kanvas;
 
   constructor(private router: Router, private studyNavService: StudyNavigationService, private lichessService: LichessService,
-    private drawingService: DrawingService, private externalBoardControlService: ExternalBoardControlService
+     private externalBoardControlService: ExternalBoardControlService
   ){
+    this.kanvas = new Kanvas("hint-layer",1,this.studyNavService.getStudy()?.perspective == Color.Black);
     this.studyNavService.study$.subscribe((study) => {
       this.isWhite = study?.perspective == Color.White;
       lichessService.explore(study?.position?.move?.fen ?? '', '').subscribe({
@@ -73,7 +75,9 @@ export class ExploreComponent {
 
     this.externalBoardControlService.click(x1,y1);
     this.externalBoardControlService.click(x2,y2);
-    this.drawingService.clearPreview();
+    this.kanvas.openKanvas().then(() => {
+      this.kanvas.clear();
+    });
   }
   drawPreview(node: ExploreNode){
     let x1 = "abcdefgh".indexOf(node.uci[0]);
@@ -89,7 +93,9 @@ export class ExploreComponent {
       x2 = 7 - x2;
     }
 
-    this.drawingService.addMovePreview(x1,y1,x2,y2);
+    this.kanvas.openKanvas().then(() => {
+      this.kanvas.addMovePreview(x1,y1,x2,y2);
+    });
   }
   
   calc(node: ExploreNode | null): NodeStats {

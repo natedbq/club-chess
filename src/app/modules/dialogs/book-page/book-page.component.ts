@@ -3,13 +3,13 @@ import { ClubService } from '../../../services/club.service';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { Book, CastleState, Chapter, Color, FENChar, Move, MoveData, Page, pieceImagePaths, Study } from '../../../chess-logic/models';
 import { FENConverter } from '../../../chess-logic/FENConverter';
-import { DrawingService } from '../../drawing/drawing.service';
 import { Subject, takeUntil } from 'rxjs';
 import { BookService } from '../../../services/book.service';
 import { CdkDragEnd, CdkDragStart } from '@angular/cdk/drag-drop';
 import { Coord } from '../../chess-board/external-board-control.service';
 import { StudyNavigationComponent } from '../../study-navigation/study-navigation.component';
 import { StudyNavigationService } from '../../study-navigation/study-navigation.service';
+import { Kanvas } from '../../drawing/drawing-controls.component';
 
 @Component({
   selector: 'app-book-page',
@@ -26,6 +26,7 @@ export class BookPageComponent implements OnDestroy {
   fastForward = false;
   hide = false;
   destroy$ = new Subject<void>();
+  kanvas: Kanvas;
 
   //editing fields
   
@@ -70,9 +71,9 @@ export class BookPageComponent implements OnDestroy {
 
   constructor(private dialogRef: MatDialogRef<BookPageComponent>, 
     @Inject(MAT_DIALOG_DATA) public data: any, 
-    private drawingService: DrawingService,
     private bookService: BookService,
     private studyNavService: StudyNavigationService){
+      this.kanvas = new Kanvas("book-page-canvas", .6, this.flipMode);
       this.loadContext(data);
   }
 
@@ -107,18 +108,18 @@ export class BookPageComponent implements OnDestroy {
       this.fen = this.page.fen;
       this.loadFromFEN();
       this.flipMode = !this.page.whitePerspective;
-      this.drawingService.setCanvas("book-page-canvas", .6)
+      this.kanvas.openKanvas()
         .then(() => {
-          this.drawingService.setInvertedOrientation(this.flipMode);
-          this.drawingService.setDrawData(this.page?.plans ?? '');
-          this.drawingService.draw();
+          this.kanvas.setInvertedOrientation(this.flipMode);
+          this.kanvas.setDrawData(this.page?.plans ?? '');
+          this.kanvas.draw();
           
-          this.drawingService.drawData$.pipe(takeUntil(this.destroy$)).subscribe((t) => {
-            if(this.page.plans != t){
-              this.page.isDirty = true;
-            }
-            this.page.plans = t;
-          });
+          // this.kanvas.drawData$.pipe(takeUntil(this.destroy$)).subscribe((t) => {
+          //   if(this.page.plans != t){
+          //     this.page.isDirty = true;
+          //   }
+          //   this.page.plans = t;
+          // });
         });
     }
   }
@@ -183,8 +184,8 @@ export class BookPageComponent implements OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
-    this.drawingService.clear();
-    this.drawingService.clearStage();
+    this.kanvas.clear();
+    this.kanvas.clearStage();
   }
 
   save(){
@@ -242,17 +243,23 @@ export class BookPageComponent implements OnDestroy {
 
     flipBoard() {
         this.flipMode = !this.flipMode;
-        this.drawingService.clear();
-        this.drawingService.setInvertedOrientation(this.flipMode);
-        this.drawingService.draw();
+        this.kanvas.clear();
+        this.kanvas.setInvertedOrientation(this.flipMode);
+        this.kanvas.draw();
         this.page.whitePerspective = !this.flipMode;
         this.page.isDirty = true;
     }
 
+    onDraw = () => {
+      if(this.kanvas.drawData != this.page.plans){
+        this.page.isDirty = true;
+        this.page.plans = this.kanvas.drawData;
+      }
+    }
+
     reset() {
       this.page.plans = '';
-      this.drawingService.setDrawData('');
-        this.drawingService.draw();
+      this.kanvas.clear();
         this.chessBoardView = [
             [FENChar.BlackRook, FENChar.BlackKnight,FENChar.BlackBishop,FENChar.BlackQueen,
                 FENChar.BlackKing,FENChar.BlackBishop,FENChar.BlackKnight,FENChar.BlackRook],
@@ -278,8 +285,7 @@ export class BookPageComponent implements OnDestroy {
 
     clear() {
       this.page.plans = '';
-      this.drawingService.setDrawData('');
-        this.drawingService.draw();
+      this.kanvas.clear();
         this.chessBoardView = [
             [null,null,null,null,null,null,null,null],
             [null,null,null,null,null,null,null,null],

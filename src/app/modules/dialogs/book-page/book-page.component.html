@@ -281,7 +281,7 @@
 
                 </app-tool>
                 <app-tool [name]="'Paint'" [icon]="'brush'">
-                    <app-drawing-controls></app-drawing-controls>
+                    <app-drawing-controls [kanvas]="kanvas" [onDraw]="onDraw"></app-drawing-controls>
                 </app-tool>
                 <app-tool [name]="'Settings'" [icon]="'gear'">
                     <div class="flex">
